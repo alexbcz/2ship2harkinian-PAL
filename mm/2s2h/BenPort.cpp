@@ -158,7 +158,7 @@ OTRGlobals::OTRGlobals() {
 
     archiveFiles.insert(archiveFiles.end(), patchFiles.begin(), patchFiles.end());
 
-    std::unordered_set<uint32_t> validHashes = { MM_NTSC_US_10, MM_NTSC_US_GC };
+    std::unordered_set<uint32_t> validHashes = { MM_NTSC_US_10, MM_NTSC_US_GC, MM_PAL_11 };
 
     // tell LUS to reserve 3 SoH specific threads (Game, Audio, Save)
     context =
@@ -980,6 +980,7 @@ extern "C" uint32_t ResourceMgr_GetGamePlatform(int index) {
         Ship::Context::GetInstance()->GetResourceManager()->GetArchiveManager()->GetGameVersions()[index];
 
     switch (version) {
+        case MM_PAL_11:
         case MM_NTSC_US_10:
             return GAME_PLATFORM_N64;
         case MM_NTSC_US_GC:
@@ -992,6 +993,9 @@ extern "C" uint32_t ResourceMgr_GetGameRegion(int index) {
         Ship::Context::GetInstance()->GetResourceManager()->GetArchiveManager()->GetGameVersions()[index];
 
     switch (version) {
+        case MM_PAL_11:
+            return GAME_REGION_PAL;
+
         case MM_NTSC_US_10:
         case MM_NTSC_US_GC:
             return GAME_REGION_NTSC;

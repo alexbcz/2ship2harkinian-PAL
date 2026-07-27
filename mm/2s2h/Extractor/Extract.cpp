@@ -58,16 +58,19 @@
 extern "C" uint32_t CRC32C(unsigned char* data, size_t dataSize);
 
 static constexpr uint32_t MM_US_10 = 0x5354631C;
+static constexpr uint32_t MM_PAL_11 = 0x0A5D8F83;
 static constexpr uint32_t MM_US_GC = 0xB443EB08;
 
 static const std::unordered_map<uint32_t, const char*> verMap = {
     { MM_US_10, "US 1.0" },
+    { MM_PAL_11, "EU/PAL" },
     { MM_US_GC, "US GC" },
 };
 
 // TODO only check the first 54MB of the rom.
 static constexpr std::array<const uint32_t, 10> goodCrcs = {
     0x96F49400, // MM US 1.0 32MB
+    0xE3038C1C, // MM EU/PAL 32MB
     0xBB434787, // MM GC
 };
 
@@ -541,6 +544,8 @@ const char* Extractor::GetZapdVerStr() const {
     switch (GetRomVerCrc()) {
         case MM_US_10:
             return "N64_US";
+        case MM_PAL_11:
+            return "N64_EU";
         case MM_US_GC:
             return "GC_US";
         default:
