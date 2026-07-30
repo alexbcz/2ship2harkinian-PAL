@@ -156,7 +156,6 @@ OTRGlobals::OTRGlobals() {
                                             [](char c1, char c2) { return std::tolower(c1) < std::tolower(c2); });
     });
 
-    archiveFiles.insert(archiveFiles.end(), patchFiles.begin(), patchFiles.end());
 
     std::unordered_set<uint32_t> validHashes = { MM_NTSC_US_10, MM_NTSC_US_GC, MM_PAL_11 };
 
@@ -164,6 +163,31 @@ OTRGlobals::OTRGlobals() {
     context =
         Ship::Context::CreateInstance("2 Ship 2 Harkinian", appShortName, "2ship2harkinian.json", archiveFiles, {}, 3,
                                       { .SampleRate = 44100, .SampleLength = 1024, .DesiredBuffered = 2480 });
+
+    auto archiveManager = context->GetResourceManager()->GetArchiveManager();
+    const auto gameVersions = archiveManager->GetGameVersions();
+
+    if (std::find(gameVersions.begin(), gameVersions.end(), MM_PAL_11) != gameVersions.end()) {
+        std::string shipEuOtrPath = Ship::Context::GetPathRelativeToAppBundle("2ship_eu.o2r");
+
+        if (std::filesystem::exists(shipEuOtrPath)) {
+            if (archiveManager->AddArchive(shipEuOtrPath) != nullptr) {
+                SPDLOG_INFO("Loaded PAL EU asset overrides from {}", shipEuOtrPath);
+            } else {
+                SPDLOG_ERROR("Failed to load PAL EU asset overrides from {}", shipEuOtrPath);
+            }
+        } else {
+            SPDLOG_WARN("PAL EU ROM detected, but 2ship_eu.o2r was not found at {}", shipEuOtrPath);
+        }
+    }
+
+    // Mods must be loaded last so they override both the game archive
+    // and the built-in PAL EU overrides.
+    for (const auto& patchFile : patchFiles) {
+        if (archiveManager->AddArchive(patchFile) == nullptr) {
+            SPDLOG_WARN("Failed to load mod archive {}", patchFile);
+        }
+    }
 
     SPDLOG_INFO("Starting 2 Ship 2 Harkinian version {}", (char*)gBuildVersion);
 
