@@ -119,6 +119,55 @@
 
         <Texture Name="gFileSelRupeeTex" OutName="rupee" Format="ia8" Width="16" Height="16" Offset="0x0D750"/>
 
+        <!-- PAL language choices -->
+        <Texture Name="gFileSelLanguageSmallFRATex" OutName="language_small_fra" Format="ia4" Width="48" Height="16" Offset="0x1C9A0"/>
+        <Texture Name="gFileSelLanguageSmallGERTex" OutName="language_small_ger" Format="ia4" Width="48" Height="16" Offset="0x1CB20"/>
+        <Texture Name="gFileSelLanguageSmallENGTex" OutName="language_small_eng" Format="ia4" Width="48" Height="16" Offset="0x1CCA0"/>
+        <Texture Name="gFileSelLanguageSmallESPTex" OutName="language_small_esp" Format="ia4" Width="48" Height="16" Offset="0x1CE20"/>
+
+        <!-- Localized LANGUAGE header -->
+        <Texture Name="gFileSelLanguageFRATex" OutName="language_fra" Format="ia4" Width="64" Height="16" Offset="0x1DBB0"/>
+        <Texture Name="gFileSelLanguageGERTex" OutName="language_ger" Format="ia4" Width="64" Height="16" Offset="0x1DDB0"/>
+        <Texture Name="gFileSelLanguageENGTex" OutName="language_eng" Format="ia4" Width="64" Height="16" Offset="0x1DFB0"/>
+        <Texture Name="gFileSelLanguageESPTex" OutName="language_esp" Format="ia4" Width="64" Height="16" Offset="0x1E1B0"/>
+
+        <!-- PAL localized options menu -->
+        <Texture Name="gFileSelOptionsGERTex" OutName="options_ger" Format="ia4" Width="128" Height="16" Offset="0x1BC50"/>
+        <Texture Name="gFileSelOptionsFRATex" OutName="options_fra" Format="ia4" Width="128" Height="16" Offset="0x1B850"/>
+        <Texture Name="gFileSelOptionsESPTex" OutName="options_esp" Format="ia4" Width="128" Height="16" Offset="0x1C450"/>
+
+        <Texture Name="gFileSelSoundGERTex" OutName="sound_ger" Format="ia4" Width="64" Height="16" Offset="0x1FB8F"/>
+        <Texture Name="gFileSelSoundFRATex" OutName="sound_fra" Format="ia4" Width="64" Height="16" Offset="0x1F98F"/>
+        <Texture Name="gFileSelSoundESPTex" OutName="sound_esp" Format="ia4" Width="64" Height="16" Offset="0x1FF8F"/>
+
+        <Texture Name="gFileSelTargetingGERTex" OutName="targeting_ger" Format="ia4" Width="144" Height="16" Offset="0x20F40"/>
+        <Texture Name="gFileSelTargetingFRATex" OutName="targeting_fra" Format="ia4" Width="64" Height="16" Offset="0x20D8F"/>
+        <Texture Name="gFileSelTargetingESPTex" OutName="targeting_esp" Format="ia4" Width="144" Height="16" Offset="0x215C0"/>
+
+        <Texture Name="gFileSelCheckBrightnessGERTex" OutName="check_brightness_ger" Format="ia4" Width="128" Height="16" Offset="0x1ED8F"/>
+        <Texture Name="gFileSelCheckBrightnessFRATex" OutName="check_brightness_fra" Format="ia4" Width="128" Height="16" Offset="0x1E98F"/>
+        <Texture Name="gFileSelCheckBrightnessESPTex" OutName="check_brightness_esp" Format="ia4" Width="128" Height="16" Offset="0x1F58F"/>
+
+        <Texture Name="gFileSelStereoGERTex" OutName="stereo_ger" Format="ia4" Width="48" Height="16" Offset="0x20320"/>
+        <Texture Name="gFileSelStereoFRATex" OutName="stereo_fra" Format="ia4" Width="48" Height="16" Offset="0x201A0"/>
+        <Texture Name="gFileSelStereoESPTex" OutName="stereo_esp" Format="ia4" Width="48" Height="16" Offset="0x20620"/>
+
+        <Texture Name="gFileSelMonoGERTex" OutName="mono_ger" Format="ia4" Width="48" Height="16" Offset="0x1E520"/>
+        <Texture Name="gFileSelMonoFRATex" OutName="mono_fra" Format="ia4" Width="48" Height="16" Offset="0x1E3A0"/>
+        <Texture Name="gFileSelMonoESPTex" OutName="mono_esp" Format="ia4" Width="48" Height="16" Offset="0x1E820"/>
+
+        <Texture Name="gFileSelHeadsetGERTex" OutName="headset_ger" Format="ia4" Width="48" Height="16" Offset="0x1D120"/>
+        <Texture Name="gFileSelHeadsetFRATex" OutName="headset_fra" Format="ia4" Width="48" Height="16" Offset="0x1CFA0"/>
+        <Texture Name="gFileSelHeadsetESPTex" OutName="headset_esp" Format="ia4" Width="48" Height="16" Offset="0x1D420"/>
+
+        <Texture Name="gFileSelSwitchGERTex" OutName="switch_ger" Format="ia4" Width="48" Height="16" Offset="0x20923"/>
+        <Texture Name="gFileSelSwitchFRATex" OutName="switch_fra" Format="ia4" Width="48" Height="16" Offset="0x207A0"/>
+        <Texture Name="gFileSelSwitchESPTex" OutName="switch_esp" Format="ia4" Width="48" Height="16" Offset="0x20C20"/>
+
+        <Texture Name="gFileSelHoldGERTex" OutName="hold_ger" Format="ia4" Width="48" Height="16" Offset="0x1D720"/>
+        <Texture Name="gFileSelHoldFRATex" OutName="hold_fra" Format="ia4" Width="48" Height="16" Offset="0x1D5A0"/>
+        <Texture Name="gFileSelHoldESPTex" OutName="hold_esp" Format="ia4" Width="48" Height="16" Offset="0x1DA20"/>
+
         <DList Name="gFileSelWindow1DL" Offset="0x55ED0"/>
         <DList Name="gFileSelWindow2DL" Offset="0x560e8"/>
         <DList Name="gFileSelWindow3DL" Offset="0x562f8"/>
