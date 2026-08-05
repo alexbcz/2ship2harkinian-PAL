@@ -1733,7 +1733,10 @@ void func_801457CC(GameState* gameState, SramContext* sramCtx) {
         gSaveContext.flashSaveAvailable = D_801F6AF2;
     }
 
-    gSaveContext.options.language = LANGUAGE_ENG;
+    if ((gSaveContext.options.language < LANGUAGE_ENG) ||
+        (gSaveContext.options.language >= LANGUAGE_MAX)) {
+        gSaveContext.options.language = LANGUAGE_ENG;
+    }
 }
 
 void Sram_EraseSave(FileSelectState* fileSelect2, SramContext* sramCtx, s32 fileNum) {
@@ -1907,7 +1910,11 @@ void Sram_InitSave(FileSelectState* fileSelect2, SramContext* sramCtx) {
  */
 void Sram_WriteSaveOptionsToBuffer(SramContext* sramCtx) {
     if (gSaveContext.flashSaveAvailable) {
-        gSaveContext.options.language = LANGUAGE_ENG;
+        if ((gSaveContext.options.language < LANGUAGE_ENG) ||
+            (gSaveContext.options.language >= LANGUAGE_MAX)) {
+            gSaveContext.options.language = LANGUAGE_ENG;
+        }
+
         memcpy(sramCtx->saveBuf, &gSaveContext.options, sizeof(SaveOptions));
     }
 }

@@ -16,6 +16,8 @@
 
 #include "2s2h_assets.h"
 
+extern MessageTableEntry* OTRMessage_GetTable(u8 language);
+
 const char* gBombersNotebookPhotos[] = {
     gBombersNotebookPhotoAnjuTex,
     gBombersNotebookPhotoKafeiTex,
@@ -2348,9 +2350,6 @@ void Message_Decode(PlayState* play) {
     u16 curChar;
     u8 index2 = 0;
 
-    // BENTODO do this somewhere else
-    gSaveContext.options.language = LANGUAGE_ENG;
-
     msgCtx->textDelayTimer = 0;
     msgCtx->textDelay = msgCtx->textDelayTimer;
     msgCtx->textFade = 0;
@@ -3282,9 +3281,6 @@ void Message_OpenText(PlayState* play, u16 textId) {
 
     GameInteractor_ExecuteOnOpenText(textId);
 
-    // BENTODO do this somewhere else
-    gSaveContext.options.language = LANGUAGE_ENG;
-
     if (play->msgCtx.msgMode == MSGMODE_NONE) {
         gSaveContext.prevHudVisibility = gSaveContext.hudVisibility;
     }
@@ -3431,8 +3427,6 @@ void func_801514B0(PlayState* play, u16 arg1, u8 arg2) {
     Font* font = &msgCtx->font;
     Player* player = GET_PLAYER(play);
     f32 temp = 1024.0f;
-    // BENTODO do this somewhere else
-    gSaveContext.options.language = LANGUAGE_ENG;
 
     msgCtx->ocarinaAction = 0xFFFF;
 
@@ -6223,7 +6217,9 @@ void Message_Update(PlayState* play) {
 }
 
 void Message_SetTables(PlayState* play) {
-    play->msgCtx.messageEntryTableNes = sMessageTableNES;
+    play->msgCtx.messageEntryTableNes =
+        OTRMessage_GetTable(gSaveContext.options.language);
+
     play->msgCtx.messageTableStaff = sMessageTableCredits;
 }
 
