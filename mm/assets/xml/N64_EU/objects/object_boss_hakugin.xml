@@ -9,6 +9,11 @@
         <Animation Name="gGohtStationaryAnim" Offset="0x319C" /> <!-- Original name is "iceb_kihon" ("basic") -->
 
         <!-- Goht Limb DisplayLists -->
+        <!-- PAL EU localized textures from visually validated ROM mapping -->
+        <Texture Name="gGohtTitleCardGERTex" OutName="goht_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0x13958" />
+        <Texture Name="gGohtTitleCardFRATex" OutName="goht_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0x14358" />
+        <Texture Name="gGohtTitleCardESPTex" OutName="goht_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0x14D58" />
+
         <DList Name="gGohtPelvisDL" Offset="0x8030" />
         <DList Name="gGohtBackLeftHoofDL" Offset="0x8380" />
         <DList Name="gGohtBackLeftPasternDL" Offset="0x84C0" />

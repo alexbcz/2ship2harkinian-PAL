@@ -29,5 +29,13 @@
         <Texture Name="gTitleScreenControllerNotConnectedTextTex" OutName="title_screen_controller_not_connected_text" Format="i4" Width="256" Height="9" Offset="0x11740"/>
         <Texture Name="gTitleScreenInsertControllerTextTex" OutName="title_screen_insert_controller_text" Format="i4" Width="144" Height="9" Offset="0x11BC0"/>
         <Texture Name="gTitleScreenMajorasMaskTex" OutName="title_screen_majoras_mask" Format="rgba32" Width="128" Height="112" Offset="0x13360"/>
+        <!-- PAL EU localized textures from visually validated ROM mapping -->
+        <Texture Name="gTitleScreenControllerNotConnectedTextGERTex" OutName="title_screen_controller_not_connected_text_ger" Format="i4" Width="256" Height="9" Offset="0x11E48" />
+        <Texture Name="gTitleScreenInsertControllerTextGERTex" OutName="title_screen_insert_controller_text_ger" Format="i4" Width="144" Height="9" Offset="0x122C8" />
+        <Texture Name="gTitleScreenControllerNotConnectedTextFRATex" OutName="title_screen_controller_not_connected_text_fra" Format="i4" Width="256" Height="9" Offset="0x12550" />
+        <Texture Name="gTitleScreenInsertControllerTextFRATex" OutName="title_screen_insert_controller_text_fra" Format="i4" Width="144" Height="9" Offset="0x129D0" />
+        <Texture Name="gTitleScreenControllerNotConnectedTextESPTex" OutName="title_screen_controller_not_connected_text_esp" Format="i4" Width="256" Height="9" Offset="0x12C58" />
+        <Texture Name="gTitleScreenInsertControllerTextESPTex" OutName="title_screen_insert_controller_text_esp" Format="i4" Width="144" Height="9" Offset="0x130D8" />
+
     </File>
 </Root>

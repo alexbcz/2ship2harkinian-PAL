@@ -3,6 +3,11 @@
     <File Name="object_boss02" Segment="6">
         <!-- DisplayLists and Textures for the dust that appears wherever Twinmold contacts the ground -->
         <Texture Name="gTwinmoldDustMaskTex" OutName="dust_mask" Format="i4" Width="32" Height="32" Offset="0x0" />
+        <!-- PAL EU localized textures from visually validated ROM mapping -->
+        <Texture Name="gTwinmoldTitleCardGERTex" OutName="twinmold_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0x9050" />
+        <Texture Name="gTwinmoldTitleCardFRATex" OutName="twinmold_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0x9A50" />
+        <Texture Name="gTwinmoldTitleCardESPTex" OutName="twinmold_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0xA450" />
+
         <DList Name="gTwinmoldDustMaterialDL" Offset="0x230" />
         <DList Name="gTwinmoldDustModelDL" Offset="0x2E0" />
 

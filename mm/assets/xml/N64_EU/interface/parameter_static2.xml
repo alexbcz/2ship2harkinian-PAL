@@ -1,5 +1,5 @@
 <Root>
-    <File Name="parameter_static2" Segment="2">
+    <File Name="parameter_static2" Segment="2" OutName="parameter_static">
         <Texture Name="gTatlCUpENGTex" OutName="tatl_c_up_eng" Format="ia4" Width="32" Height="12" Offset="0x0" />
         <!-- <Texture Name="gTatlCUpGERTex" OutName="tatl_c_up_ger" Format="ia4" Width="32" Height="12" Offset="0x0" />
         <Texture Name="gTatlCUpFRATex" OutName="tatl_c_up_fra" Format="ia4" Width="32" Height="12" Offset="0x0" />

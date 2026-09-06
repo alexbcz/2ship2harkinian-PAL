@@ -240,16 +240,44 @@ static Gfx sScreenFillSetupDL[] = {
 };
 
 s16 D_801BF9B0 = 0;
-f32 D_801BF9B4[] = { 100.0f, 109.0f };
+// These tables are indexed directly by gSaveContext.options.language.
+// The original NTSC code only had JPN/ENG entries; PAL adds GER/FRE/SPA.
+// All western do-action textures use the same 48x16 layout, so reuse the
+// English geometry values for the three additional PAL languages.
+f32 D_801BF9B4[LANGUAGE_MAX] = {
+    100.0f, // LANGUAGE_JPN
+    109.0f, // LANGUAGE_ENG
+    109.0f, // LANGUAGE_GER
+    109.0f, // LANGUAGE_FRE
+    109.0f, // LANGUAGE_SPA
+};
 s16 D_801BF9BC[] = {
     0x226, // EQUIP_SLOT_B
     0x2A8, // EQUIP_SLOT_C_LEFT
     0x2A8, // EQUIP_SLOT_C_DOWN
     0x2A8, // EQUIP_SLOT_C_RIGHT
 };
-s16 D_801BF9C4[] = { 0x9E, 0x9B };
-s16 D_801BF9C8[] = { 0x17, 0x16 };
-f32 D_801BF9CC[] = { -380.0f, -350.0f };
+s16 D_801BF9C4[LANGUAGE_MAX] = {
+    0x9E, // LANGUAGE_JPN
+    0x9B, // LANGUAGE_ENG
+    0x9B, // LANGUAGE_GER
+    0x9B, // LANGUAGE_FRE
+    0x9B, // LANGUAGE_SPA
+};
+s16 D_801BF9C8[LANGUAGE_MAX] = {
+    0x17, // LANGUAGE_JPN
+    0x16, // LANGUAGE_ENG
+    0x16, // LANGUAGE_GER
+    0x16, // LANGUAGE_FRE
+    0x16, // LANGUAGE_SPA
+};
+f32 D_801BF9CC[LANGUAGE_MAX] = {
+    -380.0f, // LANGUAGE_JPN
+    -350.0f, // LANGUAGE_ENG
+    -350.0f, // LANGUAGE_GER
+    -350.0f, // LANGUAGE_FRE
+    -350.0f, // LANGUAGE_SPA
+};
 
 s16 D_801BF9D4[] = {
     0xA7,  // EQUIP_SLOT_B
@@ -7280,10 +7308,44 @@ void Interface_UpdatePerfectLettersType3(PlayState* play) {
     }
 }
 
-TexturePtr sPerfectLettersTextures[PERFECT_LETTERS_NUM_LETTERS] = {
-    gPerfectLetterPTex, gPerfectLetterETex, gPerfectLetterRTex, gPerfectLetterFTex,
-    gPerfectLetterETex, gPerfectLetterCTex, gPerfectLetterTTex, gPerfectLetterExclamationTex,
+static const ALIGN_ASSET(2) char sPerfectLetterKTex[] = "__OTR__parameter_static/gPerfectLetterKTex";
+static const ALIGN_ASSET(2) char sPerfectLetterATex[] = "__OTR__parameter_static/gPerfectLetterATex";
+static const ALIGN_ASSET(2) char sPerfectLetterITex[] = "__OTR__parameter_static/gPerfectLetterITex";
+static const ALIGN_ASSET(2) char sPerfectLetterOTex[] = "__OTR__parameter_static/gPerfectLetterOTex";
+
+static TexturePtr sPerfectLettersTextures[LANGUAGE_MAX][PERFECT_LETTERS_NUM_LETTERS] = {
+    [LANGUAGE_JPN] = {
+        gPerfectLetterPTex, gPerfectLetterETex, gPerfectLetterRTex, gPerfectLetterFTex,
+        gPerfectLetterETex, gPerfectLetterCTex, gPerfectLetterTTex, gPerfectLetterExclamationTex,
+    },
+    [LANGUAGE_ENG] = {
+        gPerfectLetterPTex, gPerfectLetterETex, gPerfectLetterRTex, gPerfectLetterFTex,
+        gPerfectLetterETex, gPerfectLetterCTex, gPerfectLetterTTex, gPerfectLetterExclamationTex,
+    },
+    // PERFEKT!
+    [LANGUAGE_GER] = {
+        gPerfectLetterPTex, gPerfectLetterETex, gPerfectLetterRTex, gPerfectLetterFTex,
+        gPerfectLetterETex, sPerfectLetterKTex, gPerfectLetterTTex, gPerfectLetterExclamationTex,
+    },
+    // PARFAIT!
+    [LANGUAGE_FRE] = {
+        gPerfectLetterPTex, sPerfectLetterATex, gPerfectLetterRTex, gPerfectLetterFTex,
+        sPerfectLetterATex, sPerfectLetterITex, gPerfectLetterTTex, gPerfectLetterExclamationTex,
+    },
+    // PERFECTO
+    [LANGUAGE_SPA] = {
+        gPerfectLetterPTex, gPerfectLetterETex, gPerfectLetterRTex, gPerfectLetterFTex,
+        gPerfectLetterETex, gPerfectLetterCTex, gPerfectLetterTTex, sPerfectLetterOTex,
+    },
 };
+
+static TexturePtr* Interface_GetPerfectLettersTextures(void) {
+    if ((gSaveContext.options.language >= LANGUAGE_JPN) &&
+        (gSaveContext.options.language < LANGUAGE_MAX)) {
+        return sPerfectLettersTextures[gSaveContext.options.language];
+    }
+    return sPerfectLettersTextures[LANGUAGE_ENG];
+}
 
 void Interface_DrawPerfectLetters(PlayState* play) {
     InterfaceContext* interfaceCtx = &play->interfaceCtx;
@@ -7291,6 +7353,7 @@ void Interface_DrawPerfectLetters(PlayState* play) {
     f32 letterY;
     s16 i;
     s16 vtxOffset;
+    TexturePtr* perfectLettersTextures = Interface_GetPerfectLettersTextures();
 
     OPEN_DISPS(play->state.gfxCtx);
 
@@ -7317,7 +7380,7 @@ void Interface_DrawPerfectLetters(PlayState* play) {
             gSPMatrix(OVERLAY_DISP++, Matrix_NewMtx(play->state.gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             gSPVertex(OVERLAY_DISP++, &interfaceCtx->actionVtx[44 + vtxOffset], 4, 0);
 
-            OVERLAY_DISP = Gfx_DrawTexQuad4b(OVERLAY_DISP, sPerfectLettersTextures[i], 4, 32, 33, 0);
+            OVERLAY_DISP = Gfx_DrawTexQuad4b(OVERLAY_DISP, perfectLettersTextures[i], 4, 32, 33, 0);
 
             // Draw Minigame Perfect Colored Letters
             gDPPipeSync(OVERLAY_DISP++);
@@ -7331,7 +7394,7 @@ void Interface_DrawPerfectLetters(PlayState* play) {
             gSPMatrix(OVERLAY_DISP++, Matrix_NewMtx(play->state.gfxCtx), G_MTX_NOPUSH | G_MTX_LOAD | G_MTX_MODELVIEW);
             gSPVertex(OVERLAY_DISP++, &interfaceCtx->actionVtx[76 + vtxOffset], 4, 0);
 
-            OVERLAY_DISP = Gfx_DrawTexQuad4b(OVERLAY_DISP, sPerfectLettersTextures[i], 4, 32, 33, 0);
+            OVERLAY_DISP = Gfx_DrawTexQuad4b(OVERLAY_DISP, perfectLettersTextures[i], 4, 32, 33, 0);
         }
     }
 

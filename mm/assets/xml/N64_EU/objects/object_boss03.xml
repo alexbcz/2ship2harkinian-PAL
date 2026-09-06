@@ -11,6 +11,11 @@
         <Texture Name="gGyorgUnusedMajorasWrathWhipTex" OutName="unused_majoras_wrath_whip" Format="rgba16" Width="8" Height="16" Offset="0xA0" />
 
         <!-- Unused Majora's Wrath Whip DisplayLists -->
+        <!-- PAL EU localized textures from visually validated ROM mapping -->
+        <Texture Name="gGyorgTitleCardGERTex" OutName="gyorg_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0x88C8" />
+        <Texture Name="gGyorgTitleCardFRATex" OutName="gyorg_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0x92C8" />
+        <Texture Name="gGyorgTitleCardESPTex" OutName="gyorg_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0x9CC8" />
+
         <DList Name="gGyorgUnusedMajorasWrathWhipDL1" Offset="0x200" />
         <DList Name="gGyorgUnusedMajorasWrathWhipDL2" Offset="0x278" />
         <DList Name="gGyorgUnusedMajorasWrathWhipDL3" Offset="0x2A8" />

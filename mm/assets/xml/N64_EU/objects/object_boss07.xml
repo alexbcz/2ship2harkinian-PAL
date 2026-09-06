@@ -13,6 +13,17 @@
         <Animation Name="gMajorasIncarnationStationaryAnim" Offset="0x3B3C" /> <!-- Unused. Original name is "last2_kihon" ("basic") -->
 
         <!-- Majora's Incarnation Limb DisplayLists -->
+        <!-- PAL EU localized textures from visually validated ROM mapping -->
+        <Texture Name="gMajorasMaskTitleCardGERTex" OutName="majoras_mask_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0x30240" />
+        <Texture Name="gMajorasMaskTitleCardFRATex" OutName="majoras_mask_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0x30C40" />
+        <Texture Name="gMajorasMaskTitleCardESPTex" OutName="majoras_mask_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0x31640" />
+        <Texture Name="gMajorasIncarnationTitleCardGERTex" OutName="majoras_incarnation_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0x32A40" />
+        <Texture Name="gMajorasIncarnationTitleCardFRATex" OutName="majoras_incarnation_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0x33440" />
+        <Texture Name="gMajorasIncarnationTitleCardESPTex" OutName="majoras_incarnation_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0x33E40" />
+        <Texture Name="gMajorasWrathTitleCardGERTex" OutName="majoras_wrath_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0x35240" />
+        <Texture Name="gMajorasWrathTitleCardFRATex" OutName="majoras_wrath_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0x35C40" />
+        <Texture Name="gMajorasWrathTitleCardESPTex" OutName="majoras_wrath_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0x36640" />
+
         <DList Name="gMajorasIncarnationEyestalkDL" Offset="0x7930" />
         <DList Name="gMajorasIncarnationLeftFootDL" Offset="0x7B58" />
         <DList Name="gMajorasIncarnationLeftShinDL" Offset="0x7CC0" />

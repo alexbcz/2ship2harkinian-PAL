@@ -7,6 +7,11 @@
         <Animation Name="gOdolwaAtAttentionAnim" Offset="0x1A14" /> <!-- Unused. Original name is "jmp_base" -->
 
         <!-- Odolwa Limb DisplayLists -->
+        <!-- PAL EU localized textures from visually validated ROM mapping -->
+        <Texture Name="gOdolwaTitleCardGERTex" OutName="odolwa_title_card_ger" Format="ia4" Width="128" Height="40" Offset="0xD1F8" />
+        <Texture Name="gOdolwaTitleCardFRATex" OutName="odolwa_title_card_fra" Format="ia4" Width="128" Height="40" Offset="0xDBF8" />
+        <Texture Name="gOdolwaTitleCardESPTex" OutName="odolwa_title_card_esp" Format="ia4" Width="128" Height="40" Offset="0xE5F8" />
+
         <DList Name="gOdolwaPelvisDL" Offset="0x5E80" />
         <DList Name="gOdolwaHeadDL" Offset="0x5F98" />
         <DList Name="gOdolwaCenterPlumeTipDL" Offset="0x61E8" />

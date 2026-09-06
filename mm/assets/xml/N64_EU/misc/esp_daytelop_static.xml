@@ -1,5 +1,5 @@
 <Root>
-    <File Name="esp_daytelop_static" Segment="9">
+    <File Name="esp_daytelop_static" Segment="9" OutName="daytelop_static">
         <Texture Name="gDaytelopFirstDayLeftESPTex" OutName="first_day_left_esp" Format="i4" Width="128" Height="64" Offset="0x0"/>
         <Texture Name="gDaytelopFirstDayRightESPTex" OutName="first_day_right_esp" Format="i4" Width="128" Height="64" Offset="0x1000"/>
 

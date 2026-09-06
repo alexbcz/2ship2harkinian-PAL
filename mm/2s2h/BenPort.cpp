@@ -56,6 +56,7 @@ CrowdControl* CrowdControl::Instance;
 #include "2s2h/DeveloperTools/DeveloperTools.h"
 #include "2s2h/SaveManager/SaveManager.h"
 #include "2s2h/ShipUtils.h"
+#include "PalAssetLocalization.h"
 
 // Resource Types/Factories
 #include "resource/type/Blob.h"
@@ -166,8 +167,9 @@ OTRGlobals::OTRGlobals() {
 
     auto archiveManager = context->GetResourceManager()->GetArchiveManager();
     const auto gameVersions = archiveManager->GetGameVersions();
+    const bool isPalEu = std::find(gameVersions.begin(), gameVersions.end(), MM_PAL_11) != gameVersions.end();
 
-    if (std::find(gameVersions.begin(), gameVersions.end(), MM_PAL_11) != gameVersions.end()) {
+    if (isPalEu) {
         std::string shipEuOtrPath = Ship::Context::GetPathRelativeToAppBundle("2ship_eu.o2r");
 
         if (std::filesystem::exists(shipEuOtrPath)) {
@@ -187,6 +189,15 @@ OTRGlobals::OTRGlobals() {
         if (archiveManager->AddArchive(patchFile) == nullptr) {
             SPDLOG_WARN("Failed to load mod archive {}", patchFile);
         }
+    }
+
+    // PAL EU localization is an explicit ROM-mapper-derived manifest.
+    // Do not infer translations from ENG/JPN/NES suffixes: PAL contains legacy/filler
+    // slots and several localized resources whose base name has no language suffix.
+    if (isPalEu) {
+        context->GetResourceManager()->SetResourcePathResolver([](const std::string& path) {
+            return PalAssetLocalization::Resolve(path, gSaveContext.options.language);
+        });
     }
 
     SPDLOG_INFO("Starting 2 Ship 2 Harkinian version {}", (char*)gBuildVersion);

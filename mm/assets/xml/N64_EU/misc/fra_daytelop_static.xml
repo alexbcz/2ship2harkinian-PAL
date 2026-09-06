@@ -1,5 +1,5 @@
 <Root>
-    <File Name="fra_daytelop_static" Segment="9">
+    <File Name="fra_daytelop_static" Segment="9" OutName="daytelop_static">
         <Texture Name="gDaytelopFirstDayLeftFRATex" OutName="first_day_left_fra" Format="i4" Width="128" Height="64" Offset="0x0"/>
         <Texture Name="gDaytelopFirstDayRightFRATex" OutName="first_day_right_fra" Format="i4" Width="128" Height="64" Offset="0x1000"/>
 
