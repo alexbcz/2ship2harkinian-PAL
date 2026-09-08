@@ -169,22 +169,7 @@ OTRGlobals::OTRGlobals() {
     const auto gameVersions = archiveManager->GetGameVersions();
     const bool isPalEu = std::find(gameVersions.begin(), gameVersions.end(), MM_PAL_11) != gameVersions.end();
 
-    if (isPalEu) {
-        std::string shipEuOtrPath = Ship::Context::GetPathRelativeToAppBundle("2ship_eu.o2r");
-
-        if (std::filesystem::exists(shipEuOtrPath)) {
-            if (archiveManager->AddArchive(shipEuOtrPath) != nullptr) {
-                SPDLOG_INFO("Loaded PAL EU asset overrides from {}", shipEuOtrPath);
-            } else {
-                SPDLOG_ERROR("Failed to load PAL EU asset overrides from {}", shipEuOtrPath);
-            }
-        } else {
-            SPDLOG_WARN("PAL EU ROM detected, but 2ship_eu.o2r was not found at {}", shipEuOtrPath);
-        }
-    }
-
-    // Mods must be loaded last so they override both the game archive
-    // and the built-in PAL EU overrides.
+    // Mods must be loaded last so they override the game and port archives.
     for (const auto& patchFile : patchFiles) {
         if (archiveManager->AddArchive(patchFile) == nullptr) {
             SPDLOG_WARN("Failed to load mod archive {}", patchFile);

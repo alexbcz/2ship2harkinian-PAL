@@ -1559,18 +1559,21 @@ void FileSelect_DrawOptionsImpl_PAL(GameState* thisx) {
 
     u8 languageIndex = FileSelect_GetPalLanguageIndex();
 
-    // Build a wider Targeting quad for the German and Spanish labels.
+    // The PAL extraction offsets already crop each localized Targeting label
+    // to the correct horizontal start. Keep the same quad origin for every
+    // language; only German and Spanish need the wider source texture.
     u16 targetingWidth =
         ((languageIndex == 1) || (languageIndex == 3)) ? 144 : 64;
+    s16 targetingX = -100;
 
     Vtx* targetingHeaderVtx =
         GRAPH_ALLOC(this->state.gfxCtx, 4 * sizeof(Vtx));
 
     targetingHeaderVtx[0].v.ob[0] =
-    targetingHeaderVtx[2].v.ob[0] = -100;
+    targetingHeaderVtx[2].v.ob[0] = targetingX;
 
     targetingHeaderVtx[1].v.ob[0] =
-    targetingHeaderVtx[3].v.ob[0] = -100 + targetingWidth;
+    targetingHeaderVtx[3].v.ob[0] = targetingX + targetingWidth;
 
     targetingHeaderVtx[0].v.ob[1] =
     targetingHeaderVtx[1].v.ob[1] = 15;

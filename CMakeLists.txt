@@ -125,7 +125,6 @@ install(PROGRAMS "${CMAKE_BINARY_DIR}/linux/2s2h.sh" DESTINATION . COMPONENT app
 install(
     FILES
         "${CMAKE_BINARY_DIR}/mm/2ship.o2r"
-        "${CMAKE_BINARY_DIR}/mm/2ship_eu.o2r"
     DESTINATION .
     COMPONENT ship
 )
@@ -191,45 +190,6 @@ add_custom_target(
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/OTRExporter
     COMMENT "Generating 2ship.o2r..."
     DEPENDS ZAPD
-)
-
-# Target to generate only 2ship_eu.o2r
-add_custom_target(
-    Generate2ShipEuOtr
-
-    COMMAND ${CMAKE_COMMAND}
-        -E $<IF:$<VERSION_LESS:${CMAKE_VERSION},3.17>,remove,rm>
-        -f 2ship_eu.o2r
-
-    COMMAND ${Python3_EXECUTABLE}
-        ${CMAKE_CURRENT_SOURCE_DIR}/OTRExporter/extract_assets.py
-        -z "$<TARGET_FILE:ZAPD>"
-        --norom
-        --custom-otr-file 2ship_eu.o2r
-        --custom-assets-path ${CMAKE_CURRENT_SOURCE_DIR}/mm/assets/custom_eu
-        --port-ver "${CMAKE_PROJECT_VERSION}"
-
-    COMMAND ${CMAKE_COMMAND}
-        -E make_directory
-        ${CMAKE_BINARY_DIR}/mm
-
-    COMMAND ${CMAKE_COMMAND}
-        -E copy_if_different
-        ${CMAKE_CURRENT_SOURCE_DIR}/OTRExporter/2ship_eu.o2r
-        ${CMAKE_BINARY_DIR}/mm/2ship_eu.o2r
-
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/OTRExporter
-    COMMENT "Generating 2ship_eu.o2r..."
-    DEPENDS ZAPD
-)
-
-# Target that generates both custom archives
-add_custom_target(Generate2ShipOtrs)
-
-add_dependencies(
-    Generate2ShipOtrs
-    Generate2ShipOtr
-    Generate2ShipEuOtr
 )
 
 if(CMAKE_SYSTEM_NAME MATCHES "Linux")

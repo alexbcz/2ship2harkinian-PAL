@@ -1686,9 +1686,8 @@ void FileSelect_DrawWindowContents(GameState* thisx) {
     gDPSetEnvColor(POLY_OPA_DISP++, 0, 0, 0, 0);
 
     gSPVertex(POLY_OPA_DISP++, &this->windowContentVtx[0], 4, 0);
-    if ((ResourceMgr_GetGameVersion(0) == MM_PAL_11) && (gSaveContext.options.language >= LANGUAGE_GER) &&
-        (gSaveContext.options.language <= LANGUAGE_SPA)) {
-        // PAL GER/FRA/ESP title labels are IA4, while the US labels used by the original code are IA8.
+    if (ResourceMgr_GetGameVersion(0) == MM_PAL_11) {
+        // PAL title labels are natively IA4 for every language, including English.
         gDPLoadTextureBlock_4b(POLY_OPA_DISP++, sTitleLabels[this->titleLabel], G_IM_FMT_IA, 128, 16, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                G_TX_NOLOD, G_TX_NOLOD);
@@ -1702,8 +1701,7 @@ void FileSelect_DrawWindowContents(GameState* thisx) {
     // draw next title label
     gDPPipeSync(POLY_OPA_DISP++);
     gDPSetPrimColor(POLY_OPA_DISP++, 0, 0, 255, 255, 255, this->titleAlpha[FS_TITLE_NEXT]);
-    if ((ResourceMgr_GetGameVersion(0) == MM_PAL_11) && (gSaveContext.options.language >= LANGUAGE_GER) &&
-        (gSaveContext.options.language <= LANGUAGE_SPA)) {
+    if (ResourceMgr_GetGameVersion(0) == MM_PAL_11) {
         gDPLoadTextureBlock_4b(POLY_OPA_DISP++, sTitleLabels[this->nextTitleLabel], G_IM_FMT_IA, 128, 16, 0,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                G_TX_NOLOD, G_TX_NOLOD);
@@ -1849,13 +1847,12 @@ void FileSelect_DrawWindowContents(GameState* thisx) {
         gDPSetPrimColor(POLY_OPA_DISP++, 0, 0, 255, 255, 255, this->emptyFileTextAlpha);
         gDPSetEnvColor(POLY_OPA_DISP++, 0, 0, 0, 0);
         if ((ResourceMgr_GetGameVersion(0) == MM_NTSC_US_GC) ||
-            ((ResourceMgr_GetGameVersion(0) == MM_PAL_11) && (gSaveContext.options.language >= LANGUAGE_GER) &&
-             (gSaveContext.options.language <= LANGUAGE_SPA))) {
-            // GC warning labels and PAL GER/FRA/ESP warning labels are IA4.
+            (ResourceMgr_GetGameVersion(0) == MM_PAL_11)) {
+            // GC and PAL warning labels are IA4.
             gDPLoadTextureBlock_4b(POLY_OPA_DISP++, sWarningLabels[this->warningLabel], G_IM_FMT_IA, 128, 16, 0,
                                    G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                    G_TX_NOLOD, G_TX_NOLOD);
-        } else { // MM_NTSC_US_10 and PAL English
+        } else { // MM_NTSC_US_10
             gDPLoadTextureBlock(POLY_OPA_DISP++, sWarningLabels[this->warningLabel], G_IM_FMT_IA, G_IM_SIZ_8b, 128, 16,
                                 0, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK,
                                 G_TX_NOLOD, G_TX_NOLOD);

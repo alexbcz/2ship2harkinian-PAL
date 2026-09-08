@@ -166,8 +166,15 @@ void KaleidoScope_DrawDungeonMap(PlayState* play) {
     gDPSetCombineMode(POLY_OPA_DISP++, G_CC_MODULATEIA, G_CC_MODULATEIA);
 
     // QUAD_MAP_PAGE_DUNGEON_TITLE
-    POLY_OPA_DISP =
-        Gfx_DrawTexQuadIA8(POLY_OPA_DISP, sDungeonTitleTextures[((void)0, gSaveContext.dungeonIndex)], 128, 16, 0);
+    if (ResourceMgr_GetGameVersion(0) == MM_PAL_11) {
+        // PAL stores all localized dungeon titles, including English, as IA4.
+        POLY_OPA_DISP = Gfx_DrawTexQuad4b(POLY_OPA_DISP,
+                                          sDungeonTitleTextures[((void)0, gSaveContext.dungeonIndex)], G_IM_FMT_IA,
+                                          128, 16, 0);
+    } else {
+        POLY_OPA_DISP =
+            Gfx_DrawTexQuadIA8(POLY_OPA_DISP, sDungeonTitleTextures[((void)0, gSaveContext.dungeonIndex)], 128, 16, 0);
+    }
 
     gDPPipeSync(POLY_OPA_DISP++);
 

@@ -138,9 +138,9 @@
         <Texture Name="gFileSelSoundGERTex" OutName="sound_ger" Format="ia4" Width="64" Height="16" Offset="0x1FB8F" />
         <Texture Name="gFileSelSoundFRATex" OutName="sound_fra" Format="ia4" Width="64" Height="16" Offset="0x1F98F" />
         <Texture Name="gFileSelSoundESPTex" OutName="sound_esp" Format="ia4" Width="64" Height="16" Offset="0x1FF8F" />
-        <Texture Name="gFileSelTargetingGERTex" OutName="targeting_ger" Format="ia4" Width="144" Height="16" Offset="0x20F34" />
-        <Texture Name="gFileSelTargetingFRATex" OutName="targeting_fra" Format="ia4" Width="64" Height="16" Offset="0x20D8A" />
-        <Texture Name="gFileSelTargetingESPTex" OutName="targeting_esp" Format="ia4" Width="144" Height="16" Offset="0x215B5" />
+        <Texture Name="gFileSelTargetingGERTex" OutName="targeting_ger" Format="ia4" Width="144" Height="16" Offset="0x20F40" />
+        <Texture Name="gFileSelTargetingFRATex" OutName="targeting_fra" Format="ia4" Width="64" Height="16" Offset="0x20D8F" />
+        <Texture Name="gFileSelTargetingESPTex" OutName="targeting_esp" Format="ia4" Width="144" Height="16" Offset="0x215C0" />
         <Texture Name="gFileSelCheckBrightnessGERTex" OutName="check_brightness_ger" Format="ia4" Width="128" Height="16" Offset="0x1ED8F" />
         <Texture Name="gFileSelCheckBrightnessFRATex" OutName="check_brightness_fra" Format="ia4" Width="128" Height="16" Offset="0x1E98F" />
         <Texture Name="gFileSelCheckBrightnessESPTex" OutName="check_brightness_esp" Format="ia4" Width="128" Height="16" Offset="0x1F58F" />
