@@ -829,6 +829,27 @@ s16 sPerfectLettersCenterY[PERFECT_LETTERS_NUM_LETTERS] = {
     1,   // !
 };
 
+// PERFECTO uses a full-width O in the eighth slot instead of the narrow exclamation mark used by PERFECT!.
+// Shift the Spanish letters so all eight glyphs use a regular 24-pixel horizontal spacing.
+s16 sPerfectLettersSpanishLayoutOffsetX[PERFECT_LETTERS_NUM_LETTERS] = {
+    -6, // P
+    -6, // E
+    -7, // R
+    -7, // F
+    -6, // E
+    -6, // C
+    -7, // T
+    -1, // O
+};
+
+s16 Interface_GetPerfectLettersLayoutOffsetX(s16 letterIndex) {
+    if (gSaveContext.options.language == LANGUAGE_SPA) {
+        return sPerfectLettersSpanishLayoutOffsetX[letterIndex];
+    }
+
+    return 0;
+}
+
 /**
  * interfaceCtx->actionVtx[0]   -> A Button
  * interfaceCtx->actionVtx[4]   -> A Button Shadow
@@ -937,7 +958,7 @@ void Interface_SetVertices(PlayState* play) {
                  (interfaceCtx->perfectLettersState[0] == PERFECT_LETTERS_STATE_EXIT))) {
                 // Left vertices x Pos
                 interfaceCtx->actionVtx[i + 0].v.ob[0] = interfaceCtx->actionVtx[i + 2].v.ob[0] =
-                    -((sPerfectLettersCenterX[k] - shadowOffset) + 16);
+                    -((sPerfectLettersCenterX[k] - shadowOffset) + 16) + Interface_GetPerfectLettersLayoutOffsetX(k);
 
                 // Right vertices x Pos
                 interfaceCtx->actionVtx[i + 1].v.ob[0] = interfaceCtx->actionVtx[i + 3].v.ob[0] =
@@ -982,6 +1003,15 @@ void Interface_SetVertices(PlayState* play) {
                 // Bottom vertices y Pos
                 interfaceCtx->actionVtx[i + 2].v.ob[1] = interfaceCtx->actionVtx[i + 3].v.ob[1] =
                     interfaceCtx->actionVtx[i + 0].v.ob[1] - PERFECT_LETTERS_VTX_HEIGHT;
+            }
+
+            // The PAL Spanish O sits one texture row higher than the other PERFECT glyphs.
+            // Move only the eighth PERFECTO glyph down by one logical pixel so its optical baseline matches.
+            if ((gSaveContext.options.language == LANGUAGE_SPA) && (k == (PERFECT_LETTERS_NUM_LETTERS - 1))) {
+                interfaceCtx->actionVtx[i + 0].v.ob[1]--;
+                interfaceCtx->actionVtx[i + 1].v.ob[1]--;
+                interfaceCtx->actionVtx[i + 2].v.ob[1]--;
+                interfaceCtx->actionVtx[i + 3].v.ob[1]--;
             }
 
             // All vertices z Pos
@@ -7000,6 +7030,7 @@ void Interface_UpdatePerfectLettersType2(PlayState* play) {
     s16 i;
     InterfaceContext* interfaceCtx = &play->interfaceCtx;
     s16 colorStepR;
+    s16 spellingOffsetX;
     s16 colorStepG;
     s16 colorStepB;
     s16 colorStepA;
@@ -7039,9 +7070,11 @@ void Interface_UpdatePerfectLettersType2(PlayState* play) {
             }
         } else if (interfaceCtx->perfectLettersState[i] == PERFECT_LETTERS_STATE_SPREAD) {
             // Spread out the letters horizontally from the center to the spelt-out word
-            colorStepR = ABS_ALT(interfaceCtx->perfectLettersOffsetX[i] - sPerfectLettersType2SpellingOffsetsX[i]) /
+            spellingOffsetX =
+                sPerfectLettersType2SpellingOffsetsX[i] - Interface_GetPerfectLettersLayoutOffsetX(i);
+            colorStepR = ABS_ALT(interfaceCtx->perfectLettersOffsetX[i] - spellingOffsetX) /
                          interfaceCtx->perfectLettersColorTimer;
-            if (interfaceCtx->perfectLettersOffsetX[i] >= sPerfectLettersType2SpellingOffsetsX[i]) {
+            if (interfaceCtx->perfectLettersOffsetX[i] >= spellingOffsetX) {
                 interfaceCtx->perfectLettersOffsetX[i] -= colorStepR;
             } else {
                 interfaceCtx->perfectLettersOffsetX[i] += colorStepR;
@@ -7173,6 +7206,7 @@ void Interface_UpdatePerfectLettersType3(PlayState* play) {
     s16 i;
     InterfaceContext* interfaceCtx = &play->interfaceCtx;
     s16 colorStepR;
+    s16 spellingOffsetX;
     s16 colorStepG;
     s16 colorStepB;
     s16 j = 0;
@@ -7211,9 +7245,11 @@ void Interface_UpdatePerfectLettersType3(PlayState* play) {
             }
         } else if (interfaceCtx->perfectLettersState[i] == PERFECT_LETTERS_STATE_SPREAD) {
             // Spread out the letters horizontally from the center to the spelt-out word
-            colorStepR = ABS_ALT(interfaceCtx->perfectLettersOffsetX[i] - sPerfectLettersType3SpellingOffsetsX[i]) /
+            spellingOffsetX =
+                sPerfectLettersType3SpellingOffsetsX[i] - Interface_GetPerfectLettersLayoutOffsetX(i);
+            colorStepR = ABS_ALT(interfaceCtx->perfectLettersOffsetX[i] - spellingOffsetX) /
                          interfaceCtx->perfectLettersColorTimer;
-            if (interfaceCtx->perfectLettersOffsetX[i] >= sPerfectLettersType3SpellingOffsetsX[i]) {
+            if (interfaceCtx->perfectLettersOffsetX[i] >= spellingOffsetX) {
                 interfaceCtx->perfectLettersOffsetX[i] -= colorStepR;
             } else {
                 interfaceCtx->perfectLettersOffsetX[i] += colorStepR;
