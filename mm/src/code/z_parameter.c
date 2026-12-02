@@ -57,6 +57,20 @@ static const char* doActionTbl[] = {
     gDoActionHookENGTex,   gDoActionShootENGTex,
 };
 
+static bool Interface_IsValidAButtonDoActionTexture(TexturePtr texture) {
+    if (texture == gEmptyTexture) {
+        return true;
+    }
+
+    for (size_t i = 0; i < ARRAY_COUNT(doActionTbl); i++) {
+        if (texture == doActionTbl[i]) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 static const char* emptyCButtonArrows[] = {
     gEmptyCLeftArrowTex,
     gEmptyCDownArrowTex,
@@ -9007,6 +9021,15 @@ void Interface_Draw(PlayState* play) {
     s16 magicAlpha;
 
     OPEN_DISPS(play->state.gfxCtx);
+
+    // A-button labels can only come from doActionTbl or the empty texture. Keep a corrupted pointer from reaching
+    // gSPSegment, where the OTR resource signature check dereferences it.
+    if (!Interface_IsValidAButtonDoActionTexture(interfaceCtx->doActionSegment[DO_ACTION_SEG_A].mainTex)) {
+        interfaceCtx->doActionSegment[DO_ACTION_SEG_A].mainTex = gEmptyTexture;
+    }
+    if (!Interface_IsValidAButtonDoActionTexture(interfaceCtx->doActionSegment[DO_ACTION_SEG_A].subTex)) {
+        interfaceCtx->doActionSegment[DO_ACTION_SEG_A].subTex = gEmptyTexture;
+    }
 
     gSPSegment(OVERLAY_DISP++, 0x02, interfaceCtx->parameterSegment);
     gSPSegment(OVERLAY_DISP++, 0x09, interfaceCtx->doActionSegment[DO_ACTION_SEG_A].mainTex);
