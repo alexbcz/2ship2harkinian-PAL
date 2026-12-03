@@ -72,7 +72,7 @@ To switch to PAL 1.1:
 
 **Do not delete the entire `2S2H` folder** or your save files and settings. Do not remove `2ship.o2r`: it is a different resource archive.
 
-Existing installations of this fork's **PAL v1.0.0** can be updated directly to v1.1.0 without uninstalling the app.
+Existing installations of this fork's **PAL v1.0.0** can be updated directly to v1.1.1 without uninstalling the app.
 
 ## Android Data Folder
 

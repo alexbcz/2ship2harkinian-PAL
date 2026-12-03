@@ -690,7 +690,7 @@ void OTRGlobals::Initialize() {
     context->InitAudio({ .SampleRate = 32000, .SampleLength = 1024, .DesiredBuffered = 1680 });
 
     // Release builds are identified by their exact tag (for example,
-    // 5.0.1-pal11-v1.1.0). Development builds keep the port version and
+    // 5.0.1-pal11-v1.1.1). Development builds keep the port version and
     // Git context as their identifier.
     const char* buildVersion = gGitCommitTag[0] != '\0' ? gGitCommitTag : gBuildVersion;
     SPDLOG_INFO("Starting 2 Ship 2 Harkinian version {} (Branch: {} | Commit: {})", buildVersion,
