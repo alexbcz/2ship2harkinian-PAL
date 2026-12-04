@@ -82,7 +82,7 @@ jobs:
 
   build-macos:
     needs: generate-2ship-otr
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
     - name: Git Checkout
       uses: actions/checkout@v6
