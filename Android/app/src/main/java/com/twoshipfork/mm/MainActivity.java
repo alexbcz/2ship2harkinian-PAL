@@ -1188,6 +1188,8 @@ public class MainActivity extends SDLActivity{
         button.animate().scaleX(scale).scaleY(scale).setDuration(60).start();
     }
 
+    private native void setClassicTouchVisible(boolean visible);
+
     private void applyTouchControlsVisibility() {
         if (overlayView == null) {
             return;
@@ -1204,6 +1206,7 @@ public class MainActivity extends SDLActivity{
         if (buttonGroup != null) {
             buttonGroup.setVisibility(controlsHidden ? View.INVISIBLE : View.VISIBLE);
         }
+        setClassicTouchVisible(!touchControlsDisabled && !menuOpen && !controlsHidden);
     }
 
     private void setupToggleButton(Button button, ViewGroup uiGroup){

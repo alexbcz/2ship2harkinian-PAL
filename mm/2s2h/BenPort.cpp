@@ -53,6 +53,7 @@ CrowdControl* CrowdControl::Instance;
 #include <fast/resource/ResourceType.h>
 #include <BenGui/BenGui.hpp>
 #include <BenGui/BenMenu.h>
+#include "BenGui/HudEditor.h"
 
 #include "2s2h/GameInteractor/GameInteractor.h"
 #include "2s2h/Enhancements/Enhancements.h"
@@ -179,6 +180,7 @@ OTRGlobals::OTRGlobals() {
         BTN_CUSTOM_OCARINA_PITCH_DOWN,
     }));
     context->InitControlDeck(controlDeck);
+    BenGui::InstallControllerHudBindings();
     context->InitResourceManager({ portArchivePath }, {}, 3, true);
     context->InitConsole();
 

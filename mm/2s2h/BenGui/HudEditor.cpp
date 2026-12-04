@@ -47,6 +47,8 @@ extern "C" void HudEditor_OverrideNextElementMode(HudEditorElementMode mode) {
 }
 
 extern "C" bool HudEditor_ShouldOverrideDraw() {
+    s16 x, y;
+    if (ControllerHud_GetAnchor(hudEditorActiveElement, &x, &y)) return true;
     return hudEditorActiveElement != HUD_EDITOR_ELEMENT_NONE &&
            (hudEditorOverrideNextElemMode != HUD_EDITOR_ELEMENT_MODE_NONE
                 ? hudEditorOverrideNextElemMode
@@ -72,6 +74,8 @@ static f32 HudEditor_GetGlobalScale() {
 }
 
 extern "C" f32 HudEditor_GetActiveElementScale() {
+    s16 x, y;
+    if (ControllerHud_GetAnchor(hudEditorActiveElement, &x, &y)) return ControllerHud_GetScale(hudEditorActiveElement);
     return hudEditorActiveElement != HUD_EDITOR_ELEMENT_NONE &&
                    hudEditorOverrideNextElemMode == HUD_EDITOR_ELEMENT_MODE_NONE
                ? CVarGetFloat(hudEditorElements[hudEditorActiveElement].scaleCvar, 1.0f) * HudEditor_GetGlobalScale()
@@ -91,6 +95,20 @@ void HudEditor_ModifyRectPosValuesFloat(f32* rectLeft, f32* rectTop) {
     f32 offsetFromBaseX = *rectLeft - hudEditorElements[hudEditorActiveElement].defaultX;
     f32 offsetFromBaseY = *rectTop - hudEditorElements[hudEditorActiveElement].defaultY;
     f32 scale = HudEditor_GetActiveElementScale();
+    s16 controllerX, controllerY;
+    if (ControllerHud_GetAnchor(hudEditorActiveElement, &controllerX, &controllerY)) {
+        if (hudEditorActiveElement == HUD_EDITOR_ELEMENT_D_PAD) {
+            // Space item and quantity anchors around the center of the D-pad art.
+            const bool wind = ControllerHud_GetStyle() == CONTROLLER_HUD_WIND_WAKER;
+            const float center = wind ? 3.4f : 8.f;
+            const float spacing = wind ? 1.43f : .75f;
+            offsetFromBaseX = center + (offsetFromBaseX - 8.f) * spacing;
+            offsetFromBaseY = center + (offsetFromBaseY - 8.f) * spacing;
+        }
+        *rectLeft = controllerX + offsetFromBaseX * scale;
+        *rectTop = controllerY + offsetFromBaseY * scale;
+        return;
+    }
 
     *rectLeft = CVarGetInteger(hudEditorElements[hudEditorActiveElement].xCvar,
                                hudEditorElements[hudEditorActiveElement].defaultX) +
@@ -190,6 +208,7 @@ const char* modeNames[] = {
 };
 
 const char* presetNames[] = {
+    "Current layout",
     "Vanilla (4:3)",
     "Hidden",
     "Widescreen",
@@ -409,6 +428,7 @@ static bool HudEditor_ApplyLayoutPreset(const std::filesystem::path& presetPath,
 
 namespace HudEditor {
 enum Presets {
+    CURRENT,
     VANILLA,
     HIDDEN,
     WIDESCREEN,
@@ -421,10 +441,11 @@ enum Presets {
 };
 
 void HudEditorWindow::DrawElement() {
-    static HudEditor::Presets preset = HudEditor::Presets::VANILLA;
+    // Apply layouts once; the selector returns to the current live layout afterward.
+    HudEditor::Presets preset = HudEditor::Presets::CURRENT;
     static std::string presetStatusMessage;
 
-    if (UIWidgets::Combobox("Preset", &preset, presetNames)) {
+    if (UIWidgets::Combobox("HUD Layout", &preset, presetNames) && preset != HudEditor::Presets::CURRENT) {
         bool loadingSlotPreset = preset >= HudEditor::Presets::HUD_PRESET_1 && preset <= HudEditor::Presets::HUD_PRESET_3;
 
         if (!loadingSlotPreset) {
@@ -446,6 +467,7 @@ void HudEditorWindow::DrawElement() {
         }
 
         switch (preset) {
+            case HudEditor::Presets::CURRENT:
             case HudEditor::Presets::VANILLA: {
                 break;
             }

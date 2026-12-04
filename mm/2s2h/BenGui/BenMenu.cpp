@@ -21,6 +21,7 @@
 #include "2s2h/Rando/Rando.h"
 #include "build.h"
 #include <algorithm>
+#include <atomic>
 #if defined(__ANDROID__)
 #include <jni.h>
 #include <SDL.h>
@@ -54,6 +55,13 @@ static const std::unordered_map<int32_t, const char*> touchFaceButtonLayoutMap =
     { 1, "BAYX (Xbox)" },
     { 2, "GC Layout" },
 };
+
+static std::atomic<bool> classicTouchVisible{true};
+extern "C" int TwoShipClassicTouchVisible(void) { return classicTouchVisible.load(); }
+extern "C" JNIEXPORT void JNICALL Java_com_twoshipfork_mm_MainActivity_setClassicTouchVisible(
+    JNIEnv*, jobject, jboolean visible) {
+    classicTouchVisible.store(visible);
+}
 
 static void SetAndroidTouchControlsDisabled(bool disabled) {
     JNIEnv* env = (JNIEnv*)SDL_AndroidGetJNIEnv();
@@ -821,6 +829,11 @@ void BenMenu::AddSettings() {
         })
         .Options(CheckboxOptions().Tooltip("Hides the Android touch controls and eye button."));
 #endif
+
+    path = { "Settings", "Controller HUD", SECTION_COLUMN_1 };
+    AddSidebarEntry("Settings", "Controller HUD", 1);
+    AddWidget(path, "Controller HUD Settings", WIDGET_CUSTOM)
+        .CustomFunction([](WidgetInfo&) { DrawControllerHudOptions(); });
 
     path.sidebarName = "Overlay";
     path.column = SECTION_COLUMN_1;
