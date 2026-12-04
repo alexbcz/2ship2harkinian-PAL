@@ -33,6 +33,7 @@ extern "C" int16_t OTRGetRectDimensionFromRightEdge(float v);
 
 #if defined(__ANDROID__)
 extern "C" int TwoShipClassicTouchVisible(void);
+extern "C" int TwoShipTouchHudActive(void);
 #endif
 
 namespace {
@@ -370,7 +371,7 @@ extern "C" int ControllerHud_GetStyle() {
     const int style = CVarGetInteger("gHudEditor.Controller.Style", 0);
     if (style <= CONTROLLER_HUD_ORIGINAL || style > CONTROLLER_HUD_WIND_WAKER) return 0;
 #if defined(__ANDROID__)
-    if (TwoShipClassicTouchVisible()) return 0;
+    if (TwoShipClassicTouchVisible() || TwoShipTouchHudActive()) return 0;
 #endif
     return style;
 }

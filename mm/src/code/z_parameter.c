@@ -6133,6 +6133,10 @@ static void Interface_DrawControllerLabel(PlayState* play, HudEditorElementID id
 }
 
 void Interface_DrawItemButtons(PlayState* play) {
+#ifdef __ANDROID__
+    extern int TwoShipTouchHudActive(void);
+    if (TwoShipTouchHudActive()) return;
+#endif
     static TexturePtr sCUpLabelTextures[LANGUAGE_MAX] = {
         gTatlCUpENGTex, // LANGUAGE_JPN
         gTatlCUpENGTex, // LANGUAGE_ENG
@@ -6393,7 +6397,56 @@ s16 sDpadItemIconTop[] = {
     47, // EQUIP_SLOT_D_UP
 };
 
+#ifdef __ANDROID__
+extern int TwoShipTouchRect(int slot, float* x, float* y, float* size);
+
+static int Interface_DrawTouchIcon(PlayState* play, TexturePtr texture, int slot) {
+    float x, y, size;
+    int visible = TwoShipTouchRect(slot, &x, &y, &size);
+    if (visible <= 0) return visible != 0;
+
+    int left = OTRGetRectDimensionFromLeftEdge(0);
+    int width = OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) - left;
+    int side = MAX(1, (int)(size * SCREEN_HEIGHT));
+    int px = left + (int)(x * width) - side / 2;
+    int py = (int)(y * SCREEN_HEIGHT) - side / 2;
+
+    OPEN_DISPS(play->state.gfxCtx);
+    gDPLoadTextureBlock(OVERLAY_DISP++, texture, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_WRAP, G_TX_WRAP,
+                        0, 0, 0, 0);
+    gSPWideTextureRectangle(OVERLAY_DISP++, px * 4, py * 4, (px + side) * 4, (py + side) * 4, G_TX_RENDERTILE, 0,
+                            0, 32768 / side, 32768 / side);
+    CLOSE_DISPS(play->state.gfxCtx);
+    return 1;
+}
+
+static int Interface_DrawTouchAmmo(PlayState* play, int slot, int tens, int ones) {
+    float x, y, size;
+    int visible = TwoShipTouchRect(slot, &x, &y, &size);
+    if (visible <= 0) return visible != 0;
+
+    int left = OTRGetRectDimensionFromLeftEdge(0);
+    int px = left + (int)(x * (OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) - left)) - 6;
+    int py = (int)((y + size * .25f) * SCREEN_HEIGHT);
+
+    OPEN_DISPS(play->state.gfxCtx);
+    for (int digit = tens ? 0 : 1; digit < 2; digit++) {
+        gDPLoadTextureBlock(OVERLAY_DISP++, gAmmoDigitTextures[digit ? ones : tens], G_IM_FMT_IA, G_IM_SIZ_8b, 8, 8,
+                            0, G_TX_WRAP, G_TX_WRAP, 0, 0, 0, 0);
+        int dx = px + digit * 6;
+        gSPWideTextureRectangle(OVERLAY_DISP++, dx * 4, py * 4, (dx + 8) * 4, (py + 8) * 4, G_TX_RENDERTILE, 0, 0,
+                                1024, 1024);
+    }
+    CLOSE_DISPS(play->state.gfxCtx);
+    return 1;
+}
+#endif
+
 void Interface_Dpad_DrawItemIconTexture(PlayState* play, TexturePtr texture, s16 button) {
+#ifdef __ANDROID__
+    static const int touchSlots[] = { 7, 6, 5, 4 };
+    if ((unsigned)button < ARRAY_COUNT(touchSlots) && Interface_DrawTouchIcon(play, texture, touchSlots[button])) return;
+#endif
     static s16 sDpadItemIconWidth[] = { 16, 16, 16, 16 };
 
     OPEN_DISPS(play->state.gfxCtx);
@@ -6515,28 +6568,33 @@ void Interface_Dpad_DrawAmmoCount(PlayState* play, s16 button, s16 alpha) {
             ammo -= 10;
         }
 
-        if (ControllerHud_GetStyle() == CONTROLLER_HUD_RESTORATION) {
-            HudEditor_SetActiveElement(HUD_EDITOR_ELEMENT_D_PAD);
-            if (!HudEditor_IsActiveElementHidden()) {
-                s16 x, y;
-                Interface_RestorationDpadItemCenter(button, &x, &y);
-                Interface_DrawControllerAmmoDigits(play, x - 1, y + 3, i, ammo, 5);
-            }
-        } else {
-            const bool wind = ControllerHud_GetStyle() == CONTROLLER_HUD_WIND_WAKER;
-            const s16 ammoX = sDpadItemAmmoX[button] - (wind && button == EQUIP_SLOT_D_LEFT ? 2 : 0);
-            const s16 ammoY = sDpadItemAmmoY[button] + (wind ? (button == EQUIP_SLOT_D_DOWN ? 7 : 4) : 0);
-            // Draw upper digit (tens)
-            if ((u32)i != 0) {
+#ifdef __ANDROID__
+        if (!Interface_DrawTouchAmmo(play, 7 - button, i, ammo))
+#endif
+        {
+            if (ControllerHud_GetStyle() == CONTROLLER_HUD_RESTORATION) {
                 HudEditor_SetActiveElement(HUD_EDITOR_ELEMENT_D_PAD);
-                OVERLAY_DISP = Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[i], 8, 8, ammoX,
-                                                  ammoY, 8, 8, 1 << 10, 1 << 10);
-            }
+                if (!HudEditor_IsActiveElementHidden()) {
+                    s16 x, y;
+                    Interface_RestorationDpadItemCenter(button, &x, &y);
+                    Interface_DrawControllerAmmoDigits(play, x - 1, y + 3, i, ammo, 5);
+                }
+            } else {
+                const bool wind = ControllerHud_GetStyle() == CONTROLLER_HUD_WIND_WAKER;
+                const s16 ammoX = sDpadItemAmmoX[button] - (wind && button == EQUIP_SLOT_D_LEFT ? 2 : 0);
+                const s16 ammoY = sDpadItemAmmoY[button] + (wind ? (button == EQUIP_SLOT_D_DOWN ? 7 : 4) : 0);
+                // Draw upper digit (tens)
+                if ((u32)i != 0) {
+                    HudEditor_SetActiveElement(HUD_EDITOR_ELEMENT_D_PAD);
+                    OVERLAY_DISP = Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[i], 8, 8, ammoX, ammoY, 8, 8,
+                                                      1 << 10, 1 << 10);
+                }
 
-            // Draw lower digit (ones)
-            HudEditor_SetActiveElement(HUD_EDITOR_ELEMENT_D_PAD);
-            OVERLAY_DISP = Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[ammo], 8, 8, ammoX + 6,
-                                              ammoY, 8, 8, 1 << 10, 1 << 10);
+                // Draw lower digit (ones)
+                HudEditor_SetActiveElement(HUD_EDITOR_ELEMENT_D_PAD);
+                OVERLAY_DISP = Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[ammo], 8, 8, ammoX + 6, ammoY, 8,
+                                                  8, 1 << 10, 1 << 10);
+            }
         }
     }
 
@@ -6545,6 +6603,9 @@ void Interface_Dpad_DrawAmmoCount(PlayState* play, s16 button, s16 alpha) {
 // #endregion
 
 void Interface_DrawItemIconTexture(PlayState* play, TexturePtr texture, s16 button) {
+#ifdef __ANDROID__
+    if ((unsigned)button < 4 && Interface_DrawTouchIcon(play, texture, button)) return;
+#endif
     static s16 sItemIconTextureDimensions[] = {
         30, // EQUIP_SLOT_B
         24, // EQUIP_SLOT_C_LEFT
@@ -6682,36 +6743,62 @@ void Interface_DrawAmmoCount(PlayState* play, s16 button, s16 alpha) {
             ammo -= 10;
         }
 
-        s16 x, y;
-        HudEditor_SetActiveElement(button);
-        const int style = ControllerHud_GetStyle();
-        if (style && ControllerHud_GetAnchor(button, &x, &y)) {
-            if (!HudEditor_IsActiveElementHidden()) {
-                const bool wind = style == CONTROLLER_HUD_WIND_WAKER;
-                const s16 offsetX = wind ? -7 : 7;
-                const s16 offsetY = wind ? 10 : button == EQUIP_SLOT_C_RIGHT ? 2 : 11;
-                Interface_DrawControllerAmmoDigits(play, x + offsetX, y + offsetY, i, ammo, wind ? 6 : 5);
-            }
-        } else {
-            // Draw upper digit (tens)
-            if ((u32)i != 0) {
-                HudEditor_SetActiveElement(button);
-                OVERLAY_DISP =
-                    Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[i], AMMO_DIGIT_TEX_WIDTH, AMMO_DIGIT_TEX_HEIGHT,
-                                       sAmmoDigitsXPositions[button], sAmmoDigitsYPositions[button], AMMO_DIGIT_TEX_WIDTH,
-                                       AMMO_DIGIT_TEX_HEIGHT, 1 << 10, 1 << 10);
-            }
-
-            // Draw lower digit (ones)
+#ifdef __ANDROID__
+        if (!Interface_DrawTouchAmmo(play, button, i, ammo))
+#endif
+        {
+            s16 x, y;
             HudEditor_SetActiveElement(button);
-            OVERLAY_DISP =
-                Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[ammo], 8, 8, sAmmoDigitsXPositions[button] + 6,
-                                   sAmmoDigitsYPositions[button], 8, 8, 1 << 10, 1 << 10);
+            const int style = ControllerHud_GetStyle();
+            if (style && ControllerHud_GetAnchor(button, &x, &y)) {
+                if (!HudEditor_IsActiveElementHidden()) {
+                    const bool wind = style == CONTROLLER_HUD_WIND_WAKER;
+                    const s16 offsetX = wind ? -7 : 7;
+                    const s16 offsetY = wind ? 10 : button == EQUIP_SLOT_C_RIGHT ? 2 : 11;
+                    Interface_DrawControllerAmmoDigits(play, x + offsetX, y + offsetY, i, ammo, wind ? 6 : 5);
+                }
+            } else {
+                // Draw upper digit (tens)
+                if ((u32)i != 0) {
+                    HudEditor_SetActiveElement(button);
+                    OVERLAY_DISP = Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[i], AMMO_DIGIT_TEX_WIDTH,
+                                                      AMMO_DIGIT_TEX_HEIGHT, sAmmoDigitsXPositions[button],
+                                                      sAmmoDigitsYPositions[button], AMMO_DIGIT_TEX_WIDTH,
+                                                      AMMO_DIGIT_TEX_HEIGHT, 1 << 10, 1 << 10);
+                }
+
+                // Draw lower digit (ones)
+                HudEditor_SetActiveElement(button);
+                OVERLAY_DISP = Gfx_DrawTexRectIA8(OVERLAY_DISP, gAmmoDigitTextures[ammo], 8, 8,
+                                                  sAmmoDigitsXPositions[button] + 6, sAmmoDigitsYPositions[button], 8, 8,
+                                                  1 << 10, 1 << 10);
+            }
         }
     }
 
     CLOSE_DISPS(play->state.gfxCtx);
 }
+
+#ifdef __ANDROID__
+// B actions such as Punch use a different draw path from B item icons.
+static int Interface_DrawTouchBAction(PlayState* play) {
+    float x, y, size;
+    int visible = TwoShipTouchRect(0, &x, &y, &size);
+    if (visible <= 0) return visible != 0;
+
+    int left = OTRGetRectDimensionFromLeftEdge(0);
+    int width = MAX(1, (int)(size * SCREEN_HEIGHT));
+    int height = MAX(1, width * DO_ACTION_TEX_HEIGHT / DO_ACTION_TEX_WIDTH);
+    int px = left + (int)(x * (OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) - left)) - width / 2;
+    int py = (int)(y * SCREEN_HEIGHT) - height / 2;
+
+    OPEN_DISPS(play->state.gfxCtx);
+    gSPWideTextureRectangle(OVERLAY_DISP++, px * 4, py * 4, (px + width) * 4, (py + height) * 4, G_TX_RENDERTILE,
+                            0, 0, 1024 * DO_ACTION_TEX_WIDTH / width, 1024 * DO_ACTION_TEX_HEIGHT / height);
+    CLOSE_DISPS(play->state.gfxCtx);
+    return 1;
+}
+#endif
 
 void Interface_DrawBButtonIcons(PlayState* play) {
     InterfaceContext* interfaceCtx = &play->interfaceCtx;
@@ -6777,6 +6864,9 @@ void Interface_DrawBButtonIcons(PlayState* play) {
                                DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 0, G_TX_NOMIRROR | G_TX_WRAP,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 
+#ifdef __ANDROID__
+        if (Interface_DrawTouchBAction(play)) goto bActionDrawn;
+#endif
         sBButtonDoActionTextureScale =
             1024.0f / (sBButtonDoActionTextureScales[gSaveContext.options.language] / 100.0f);
 
@@ -6837,6 +6927,9 @@ void Interface_DrawBButtonIcons(PlayState* play) {
                                DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 0, G_TX_NOMIRROR | G_TX_WRAP,
                                G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
 
+#ifdef __ANDROID__
+        if (Interface_DrawTouchBAction(play)) goto bActionDrawn;
+#endif
         sBButtonDoActionTextureScale =
             1024.0f / (sBButtonDoActionTextureScales[gSaveContext.options.language] / 100.0f);
 
@@ -7029,6 +7122,35 @@ void Interface_DrawDButtonIcons(PlayState* play) {
 void Interface_DrawAButton(PlayState* play) {
     InterfaceContext* interfaceCtx = &play->interfaceCtx;
     s16 aAlpha;
+
+#ifdef __ANDROID__
+    float touchX, touchY, touchSize;
+    int touchAction = TwoShipTouchRect(9, &touchX, &touchY, &touchSize);
+    if (touchAction) {
+        OPEN_DISPS(play->state.gfxCtx);
+        if (touchAction > 0) {
+            int left = OTRGetRectDimensionFromLeftEdge(0);
+            int width = MAX(1, (int)(touchSize * SCREEN_HEIGHT));
+            int height = MAX(1, width * DO_ACTION_TEX_HEIGHT / DO_ACTION_TEX_WIDTH);
+            int x = left + (int)(touchX * (OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) - left)) - width / 2;
+            int y = (int)(touchY * SCREEN_HEIGHT) - height / 2;
+            TexturePtr texture = (interfaceCtx->aButtonState <= A_BTN_STATE_CHANGE_1_UNPAUSED ||
+                                  interfaceCtx->aButtonState == A_BTN_STATE_CHANGE_1_PAUSED)
+                                     ? interfaceCtx->doActionSegment[DO_ACTION_SEG_A].mainTex
+                                     : interfaceCtx->doActionSegment[DO_ACTION_SEG_A].subTex;
+            Gfx_SetupDL39_Overlay(play->state.gfxCtx);
+            gDPSetPrimColor(OVERLAY_DISP++, 0, 0, 255, 255, 255, interfaceCtx->aAlpha);
+            gDPSetCombineMode(OVERLAY_DISP++, G_CC_MODULATEIA_PRIM, G_CC_MODULATEIA_PRIM);
+            gDPLoadTextureBlock_4b(OVERLAY_DISP++, texture, G_IM_FMT_IA, DO_ACTION_TEX_WIDTH, DO_ACTION_TEX_HEIGHT, 0,
+                                   G_TX_WRAP, G_TX_WRAP, 0, 0, 0, 0);
+            gSPWideTextureRectangle(OVERLAY_DISP++, x * 4, y * 4, (x + width) * 4, (y + height) * 4,
+                                    G_TX_RENDERTILE, 0, 0, 1024 * DO_ACTION_TEX_WIDTH / width,
+                                    1024 * DO_ACTION_TEX_HEIGHT / height);
+        }
+        CLOSE_DISPS(play->state.gfxCtx);
+        return;
+    }
+#endif
 
     const int style = ControllerHud_GetStyle();
     if (style) {

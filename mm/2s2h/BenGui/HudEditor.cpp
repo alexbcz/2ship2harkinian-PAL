@@ -46,9 +46,37 @@ extern "C" void HudEditor_OverrideNextElementMode(HudEditorElementMode mode) {
     hudEditorOverrideNextElemMode = mode;
 }
 
+#ifdef __ANDROID__
+extern "C" int TwoShipTouchHudActive(void);
+#endif
+static bool IntegratedTouchCorners() {
+#ifdef __ANDROID__
+    if (hudEditorActiveElement != HUD_EDITOR_ELEMENT_MINIMAP &&
+        hudEditorActiveElement != HUD_EDITOR_ELEMENT_RUPEE_COUNTER) {
+        return false;
+    }
+    const auto& elem = hudEditorElements[hudEditorActiveElement];
+    const int mode = CVarGetInteger(elem.modeCvar, HUD_EDITOR_ELEMENT_MODE_VANILLA);
+    return TwoShipTouchHudActive() && !CVarGetInteger("gSettings.TouchControls.NativeMapAndWallet", 0) &&
+           CVarGetInteger("gSettings.TouchControls.Style", 0) != 0 &&
+           !CVarGetInteger("gSettings.TouchControls.Disabled", 0) &&
+           hudEditorOverrideNextElemMode == HUD_EDITOR_ELEMENT_MODE_NONE &&
+           (mode == HUD_EDITOR_ELEMENT_MODE_VANILLA ||
+            mode == (hudEditorActiveElement == HUD_EDITOR_ELEMENT_MINIMAP ? HUD_EDITOR_ELEMENT_MODE_MOVABLE_RIGHT
+                                                                          : HUD_EDITOR_ELEMENT_MODE_MOVABLE_LEFT)) &&
+           CVarGetInteger(elem.xCvar, elem.defaultX) == elem.defaultX &&
+           CVarGetInteger(elem.yCvar, elem.defaultY) == elem.defaultY;
+#else
+    return false;
+#endif
+}
+#ifdef __ANDROID__
+extern "C" void TwoShipWalletCenter(float* x, float* y);
+#endif
+
 extern "C" bool HudEditor_ShouldOverrideDraw() {
     s16 x, y;
-    if (ControllerHud_GetAnchor(hudEditorActiveElement, &x, &y)) return true;
+    if (ControllerHud_GetAnchor(hudEditorActiveElement, &x, &y) || IntegratedTouchCorners()) return true;
     return hudEditorActiveElement != HUD_EDITOR_ELEMENT_NONE &&
            (hudEditorOverrideNextElemMode != HUD_EDITOR_ELEMENT_MODE_NONE
                 ? hudEditorOverrideNextElemMode
@@ -107,6 +135,35 @@ void HudEditor_ModifyRectPosValuesFloat(f32* rectLeft, f32* rectTop) {
         }
         *rectLeft = controllerX + offsetFromBaseX * scale;
         *rectTop = controllerY + offsetFromBaseY * scale;
+        return;
+    }
+
+    if (IntegratedTouchCorners()) {
+#ifdef __ANDROID__
+        if (hudEditorActiveElement == HUD_EDITOR_ELEMENT_RUPEE_COUNTER) {
+            float walletX, walletY;
+            TwoShipWalletCenter(&walletX, &walletY);
+            const float left = OTRGetRectDimensionFromLeftEdge(0);
+            const float width = OTRGetRectDimensionFromRightEdge(SCREEN_WIDTH) - left;
+            *rectLeft = left + std::clamp(walletX * width, 20.f * scale, std::max(20.f * scale, width - 20.f * scale)) +
+                        (offsetFromBaseX - 18.f) * scale;
+            *rectTop = std::min(walletY * SCREEN_HEIGHT, SCREEN_HEIGHT - 10.f * scale) +
+                       (offsetFromBaseY - 7.f) * scale;
+            return;
+        }
+#endif
+        *rectLeft = (hudEditorActiveElement == HUD_EDITOR_ELEMENT_MINIMAP ? OTRGetRectDimensionFromLeftEdge(85)
+                                                                          : OTRGetRectDimensionFromRightEdge(268)) +
+                    offsetFromBaseX * scale;
+        int baseY = hudEditorElements[hudEditorActiveElement].defaultY;
+        if (hudEditorActiveElement == HUD_EDITOR_ELEMENT_MINIMAP) {
+#ifdef __ANDROID__
+            float walletX, walletY;
+            TwoShipWalletCenter(&walletX, &walletY);
+            baseY = std::min(walletY * SCREEN_HEIGHT, SCREEN_HEIGHT - 10.f * scale) + 27;
+#endif
+        }
+        *rectTop = baseY + offsetFromBaseY * scale;
         return;
     }
 
