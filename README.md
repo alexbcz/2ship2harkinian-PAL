@@ -8,7 +8,7 @@ This fork supports the PAL 1.1 ROM on Windows, Linux, macOS and Android, includi
 
 - Windows x64
 - Linux x86_64
-- macOS
+- macOS (Intel and Apple Silicon)
 - Android ARM64
 
 ## Supported ROMs
@@ -72,7 +72,7 @@ To switch to PAL 1.1:
 
 **Do not delete the entire `2S2H` folder** or your save files and settings. Do not remove `2ship.o2r`: it is a different resource archive.
 
-Existing installations of this fork's **PAL v1.0.0** can be updated directly to v1.1.1 without uninstalling the app.
+Existing installations of this fork can be updated directly without uninstalling the app.
 
 ## Android Data Folder
 
@@ -86,7 +86,7 @@ Place mods and user preset files in the relevant directories inside that data fo
 
 It adds European / PAL 1.1 ROM support and multilingual assets while preserving upstream US / NTSC-U compatibility.
 
-The Android version also includes mobile-friendly menus, improved touch navigation, options for touch controls and menu scaling, and memory-management improvements.
+The Android version also includes mobile-friendly menus, configurable touch layouts, touch navigation, menu scaling, and memory-management improvements. Select **N64**, **GameCube**, or **Modern** under **Settings > Touch Controls**, then choose **Move and Resize Touch Controls** to customize a layout. The controller HUD also has **Project Restoration** and **Wind Waker HD** presets; see the [controller HUD guide](docs/controller-hud.md).
 
 ### Why does the Android app still launch the US version?
 
@@ -116,4 +116,4 @@ Yes. Use **Settings > General > Menu Scale**.
 
 - [Original 2 Ship 2 Harkinian project](https://github.com/2ship2harkinian/2ship2harkinian)
 - [Original Android port by Waterdish](https://github.com/Waterdish/2ship2harkinian-Android)
-- [Android fork by linkzenic, used as the base for this port](https://github.com/linkzenic/2ship2harkinian-Android)
+- [Original fork by linkzenic, used as the base for this port](https://github.com/linkzenic/2ship2harkinian-Ports)
