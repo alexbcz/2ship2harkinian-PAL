@@ -65,6 +65,16 @@ if (CMAKE_SYSTEM_NAME MATCHES "Windows|Linux")
     endif()
 endif()
 
+# Multiplayer uses Anchor's TCP relay and SDL2_net. It is enabled by default on
+# desktop and Android targets, and can be disabled for restricted platforms.
+if(NOT DEFINED BUILD_MULTIPLAYER)
+    if(CMAKE_SYSTEM_NAME MATCHES "Windows|Linux|Darwin|Android")
+        set(BUILD_MULTIPLAYER ON CACHE BOOL "Build Anchor multiplayer support")
+    else()
+        set(BUILD_MULTIPLAYER OFF CACHE BOOL "Build Anchor multiplayer support")
+    endif()
+endif()
+
 # Enable the Gfx debugger in LUS to use libgfxd from ZAPDTR
 set(GFX_DEBUG_DISASSEMBLER ON)
 

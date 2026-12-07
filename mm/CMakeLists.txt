@@ -233,9 +233,21 @@ if (NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
 endif()
 set(SDL2-INCLUDE ${SDL2_INCLUDE_DIRS})
 
-if (BUILD_CROWD_CONTROL)
-    find_package(SDL2_net)
-    set(SDL2-NET-INCLUDE ${SDL_NET_INCLUDE_DIRS})
+function(find_sdl2_net_target)
+    find_package(SDL2_net QUIET CONFIG)
+    if (TARGET SDL2_net::SDL2_net-static)
+        set(SDL2_NET_TARGET SDL2_net::SDL2_net-static PARENT_SCOPE)
+    elseif (TARGET SDL2_net::SDL2_net)
+        set(SDL2_NET_TARGET SDL2_net::SDL2_net PARENT_SCOPE)
+    else()
+        find_package(PkgConfig REQUIRED)
+        pkg_check_modules(SDL2_NET REQUIRED IMPORTED_TARGET SDL2_net)
+        set(SDL2_NET_TARGET PkgConfig::SDL2_NET PARENT_SCOPE)
+    endif()
+endfunction()
+
+if (BUILD_MULTIPLAYER AND NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
+    find_sdl2_net_target()
 endif()
 
 target_include_directories(${PROJECT_NAME} PRIVATE assets
@@ -252,6 +264,8 @@ target_include_directories(${PROJECT_NAME} PRIVATE assets
 	${dr_libs_SOURCE_DIR}
 	.
 )
+
+target_compile_definitions(${PROJECT_NAME} PRIVATE $<$<BOOL:${BUILD_MULTIPLAYER}>:ENABLE_MULTIPLAYER>)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 	target_compile_definitions(${PROJECT_NAME} PRIVATE
@@ -641,6 +655,10 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
         set(Vorbis_DIR "${ANDROID_VCPKG_PREFIX}/share/Vorbis")
     endif()
 
+    if (BUILD_MULTIPLAYER)
+        find_sdl2_net_target()
+    endif()
+
     find_package(Ogg CONFIG REQUIRED)
     find_package(Vorbis CONFIG REQUIRED)
     find_package(Opus CONFIG REQUIRED)
@@ -700,6 +718,10 @@ else()
 		Threads::Threads
 	)
 
+endif()
+
+if (BUILD_MULTIPLAYER)
+    list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES ${SDL2_NET_TARGET})
 endif()
 
 if(NOT CMAKE_SYSTEM_NAME MATCHES "Darwin|NintendoSwitch|CafeOS")
