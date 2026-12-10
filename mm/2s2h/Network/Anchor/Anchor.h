@@ -78,7 +78,6 @@ class Anchor : public Network {
     uint64_t lastCommittedCycleResetId = 0;
     std::string status = "Disconnected";
     std::string lastPresenceTeam;
-    std::chrono::steady_clock::time_point nextPlayerUpdate{};
     std::chrono::steady_clock::time_point nextClockUpdate{};
     std::chrono::steady_clock::time_point nextActorSelectionCheck{};
     std::chrono::steady_clock::time_point nextLateJoinRequest{};

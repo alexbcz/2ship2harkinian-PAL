@@ -34,8 +34,6 @@ void Player_Anim_PlayOnceMorph(PlayState* play, Player* player, PlayerAnimationH
 
 namespace {
 constexpr uint32_t MAX_ROOM_MEMBERS = 100;
-constexpr size_t MAX_VISIBLE_PLAYERS = 16;
-constexpr auto PLAYER_UPDATE_INTERVAL = std::chrono::milliseconds(100);
 constexpr auto CLOCK_UPDATE_INTERVAL = std::chrono::milliseconds(500);
 constexpr auto PLAYER_STALE_INTERVAL = std::chrono::seconds(3);
 constexpr auto CYCLE_RESET_COUNTDOWN = std::chrono::seconds(3);
@@ -682,10 +680,7 @@ void Anchor::TickGameplay() {
         SendClientState();
     }
 
-    if (now >= nextPlayerUpdate) {
-        SendPlayerUpdate();
-        nextPlayerUpdate = now + PLAYER_UPDATE_INTERVAL;
-    }
+    SendPlayerUpdate();
 
     if (IsTimelineOwner()) {
         if (now >= nextClockUpdate) {
@@ -895,35 +890,20 @@ bool Anchor_ShouldBeginCycleReset() {
 }
 
 std::vector<uint32_t> Anchor::GetVisibleClientIds() const {
-    std::vector<std::pair<float, uint32_t>> candidates;
+    std::vector<uint32_t> visible;
     if (!IsSaveLoaded() || !isConnected) {
-        return {};
+        return visible;
     }
 
-    const Player* localPlayer = GET_PLAYER(gPlayState);
     for (const auto& [clientId, client] : clients) {
         if (client.self || !client.online || !client.isSaveLoaded || client.sceneId != gPlayState->sceneId ||
             client.roomIndex != gPlayState->roomCtx.curRoom.num || client.lastUpdate.time_since_epoch().count() == 0 ||
             std::chrono::steady_clock::now() - client.lastUpdate > PLAYER_STALE_INTERVAL) {
             continue;
         }
-        const float dx = client.posRot.pos.x - localPlayer->actor.world.pos.x;
-        const float dy = client.posRot.pos.y - localPlayer->actor.world.pos.y;
-        const float dz = client.posRot.pos.z - localPlayer->actor.world.pos.z;
-        candidates.emplace_back(dx * dx + dy * dy + dz * dz, clientId);
+        visible.push_back(clientId);
     }
-
-    std::sort(candidates.begin(), candidates.end());
-    if (candidates.size() > MAX_VISIBLE_PLAYERS) {
-        candidates.resize(MAX_VISIBLE_PLAYERS);
-    }
-    std::vector<uint32_t> selected;
-    selected.reserve(candidates.size());
-    for (const auto& candidate : candidates) {
-        selected.push_back(candidate.second);
-    }
-    std::sort(selected.begin(), selected.end());
-    return selected;
+    return visible;
 }
 
 void Anchor::RefreshClientActors() {
