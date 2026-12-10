@@ -27,6 +27,10 @@ void DrawCoopMenu(WidgetInfo&) {
     }
     UIWidgets::CVarInputString("Room ID", "gNetwork.Anchor.RoomId");
     UIWidgets::CVarInputString("Player name", "gNetwork.Anchor.Name");
+    UIWidgets::CVarCheckbox("Autonomous wandering", "gNetwork.Anchor.AutoWalk",
+                            UIWidgets::CheckboxOptions()
+                                .DefaultValue(false)
+                                .Tooltip("Have Link walk around smoothly within this scene while co-op is connected."));
 
     Anchor* anchor = Anchor::Instance;
     ImGui::Spacing();
