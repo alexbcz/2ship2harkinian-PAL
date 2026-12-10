@@ -29,7 +29,7 @@ void DrawCoopMenu(WidgetInfo&) {
     UIWidgets::CVarInputString("Player name", "gNetwork.Anchor.Name");
     UIWidgets::CVarCheckbox("Autonomous wandering", "gNetwork.Anchor.AutoWalk",
                             UIWidgets::CheckboxOptions()
-                                .DefaultValue(false)
+                                .DefaultValue(true)
                                 .Tooltip("Have Link walk around smoothly within this scene while co-op is connected."));
 
     Anchor* anchor = Anchor::Instance;
@@ -59,11 +59,15 @@ void DrawCoopMenu(WidgetInfo&) {
 }
 
 void RegisterCoopMenu() {
-    if (std::string(CVarGetString("gNetwork.Anchor.Host", "")).empty()) {
-        CVarSetString("gNetwork.Anchor.Host", "anchor.hm64.org");
+    const std::string relayHost = CVarGetString("gNetwork.Anchor.Host", "");
+    if (relayHost.empty() || relayHost == "anchor.hm64.org") {
+        CVarSetString("gNetwork.Anchor.Host", "192.168.1.24");
     }
     if (CVarGetInteger("gNetwork.Anchor.Port", 0) == 0) {
         CVarSetInteger("gNetwork.Anchor.Port", 43383);
+    }
+    if (std::string(CVarGetString("gNetwork.Anchor.RoomId", "")).empty()) {
+        CVarSetString("gNetwork.Anchor.RoomId", "carotte");
     }
     if (std::string(CVarGetString("gNetwork.Anchor.Name", "")).empty()) {
         CVarSetString("gNetwork.Anchor.Name", "Player");

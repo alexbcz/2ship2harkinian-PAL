@@ -39,7 +39,8 @@ constexpr auto PLAYER_UPDATE_INTERVAL = std::chrono::milliseconds(100);
 constexpr auto CLOCK_UPDATE_INTERVAL = std::chrono::milliseconds(500);
 constexpr auto PLAYER_STALE_INTERVAL = std::chrono::seconds(3);
 constexpr auto CYCLE_RESET_COUNTDOWN = std::chrono::seconds(3);
-constexpr const char* RELAY_HOST_DEFAULT = "anchor.hm64.org";
+constexpr const char* RELAY_HOST_DEFAULT = "192.168.1.24";
+constexpr const char* ROOM_ID_DEFAULT = "carotte";
 constexpr uint16_t RELAY_PORT_DEFAULT = 43383;
 constexpr const char* PROTOCOL_VERSION = "2s2h-pal-coop-1";
 
@@ -155,7 +156,7 @@ bool Anchor::EnableRoom() {
         return true;
     }
 
-    const std::string roomId = CVarGetString("gNetwork.Anchor.RoomId", "");
+    const std::string roomId = CVarGetString("gNetwork.Anchor.RoomId", ROOM_ID_DEFAULT);
     if (roomId.empty()) {
         status = "Enter a room ID first";
         return false;
@@ -242,7 +243,7 @@ json Anchor::PrepClientState() {
 void Anchor::SendHandshake() {
     json packet = {
         { "type", "HANDSHAKE" },
-        { "roomId", CVarGetString("gNetwork.Anchor.RoomId", "") },
+        { "roomId", CVarGetString("gNetwork.Anchor.RoomId", ROOM_ID_DEFAULT) },
         { "roomState", PrepRoomState() },
         { "clientState", PrepClientState() },
     };
