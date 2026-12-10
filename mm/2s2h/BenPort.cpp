@@ -21,6 +21,7 @@
 #include <time.h>
 #endif
 #include <ship/audio/AudioPlayer.h>
+#include <libultraship/bridge/consolevariablebridge.h>
 #include "variables.h"
 #include "z64.h"
 #include "macros.h"
@@ -1036,6 +1037,26 @@ extern "C" void InitOTR(int argc, char* argv[]) {
     std::shared_ptr<Ship::Config> conf = OTRGlobals::Instance->context->GetConfig();
     conf->RegisterVersionUpdater(std::make_shared<Ben::ConfigVersion1Updater>());
     conf->RunVersionUpdates();
+
+    // Register defaults without overwriting values explicitly saved by the user.
+    CVarRegisterString("gNetwork.Anchor.Host", "192.168.1.24");
+    CVarRegisterInteger("gNetwork.Anchor.Port", 43383);
+    CVarRegisterString("gNetwork.Anchor.RoomId", "carotte");
+    CVarRegisterInteger("gNetwork.Anchor.AutoWalk", 1);
+
+    CVarRegisterInteger("gEnhancements.Cutscenes.HideTitleCards", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipOnePointCutscenes", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipEntranceCutscenes", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipToFileSelect", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipIntroSequence", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipFirstCycle", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipStoryCutscenes", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipMiscInteractions", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipEnemyCutscenes", 1);
+    CVarRegisterInteger("gEnhancements.Cutscenes.SkipGetItemCutscenes", 3);
+    CVarRegisterInteger("gEnhancements.Dialogue.FastBankSelection", 1);
+    CVarRegisterInteger("gEnhancements.Dialogue.FastText", 1);
+
     Ship::Context::GetRawInstance()->GetConsoleVariables()->Save();
 
     GameInteractor::Instance = new GameInteractor();

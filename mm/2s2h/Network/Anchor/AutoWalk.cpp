@@ -37,7 +37,7 @@ Clock::time_point sLastHeadingUpdate{};
 Clock::time_point sTurnAwayUntil{};
 
 bool IsEnabled() {
-    return CVarGetInteger(AUTOWALK_CVAR, 0) != 0 && Anchor::Instance != nullptr && Anchor::Instance->isConnected;
+    return CVarGetInteger(AUTOWALK_CVAR, 1) != 0 && Anchor::Instance != nullptr && Anchor::Instance->isConnected;
 }
 
 void ResetWanderState() {
