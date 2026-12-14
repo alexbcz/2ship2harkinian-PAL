@@ -1,3 +1,4 @@
+#include "2s2h/Network/Anchor/Lobby.h"
 #include "BenGui.hpp"
 
 #include <spdlog/spdlog.h>
@@ -45,6 +46,11 @@
 namespace BenGui {
 
 void BenMenu::SetVisibility(bool visible) {
+#ifdef ENABLE_MULTIPLAYER
+    if (!visible) {
+        CoopMenu_CloseBrowser();
+    }
+#endif
     Ship::Menu::SetVisibility(visible);
 
 #ifdef __ANDROID__

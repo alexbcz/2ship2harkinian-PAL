@@ -1,3 +1,4 @@
+#include "2s2h/Network/Anchor/Lobby.h"
 #include "BenMenu.h"
 #include "BenGui.hpp"
 #include "UIWidgets.hpp"
@@ -2796,6 +2797,9 @@ void BenMenu::UpdateElement() {
 
 void BenMenu::Draw() {
     Ship::Menu::Draw();
+#ifdef ENABLE_MULTIPLAYER
+    CoopMenu_EndFrame();
+#endif
 }
 
 void BenMenu::DrawElement() {

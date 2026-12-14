@@ -26,6 +26,7 @@
 #include <string.h>
 #include "2s2h/Enhancements/FrameInterpolation/FrameInterpolation.h"
 #include "2s2h/GameInteractor/GameInteractor.h"
+#include "2s2h/Network/Anchor/DummyPlayerDraw.h"
 #include "2s2h/BenPort.h"
 #include "2s2h/ShipUtils.h"
 #include "2s2h/ObjectExtension/ObjectExtension.h"
@@ -3369,7 +3370,7 @@ s32 Ship_CalcShouldDrawAndUpdate(PlayState* play, Actor* actor, Vec3f* projected
 }
 // #endregion
 
-void Actor_DrawAll(PlayState* play, ActorContext* actorCtx) {
+void Actor_DrawAll(PlayState* play, ActorContext* actorCtx, Mtx* activeProjection) {
     s32 pad[2];
     Gfx* ref2;
     Gfx* tmp2;
@@ -3379,6 +3380,10 @@ void Actor_DrawAll(PlayState* play, ActorContext* actorCtx) {
     Actor* actor;
     s32 drawActorFlagsMask;
     s32 category;
+#ifdef ENABLE_MULTIPLAYER
+    DummyPlayerDrawFrustum remoteFrustum;
+    bool remoteFrustumReady = false;
+#endif
 
     if (play->soaringCsOrSoTCsPlaying) {
         drawActorFlagsMask = ACTOR_FLAG_UPDATE_DURING_SOARING_AND_SOT_CS;
@@ -3406,35 +3411,44 @@ void Actor_DrawAll(PlayState* play, ActorContext* actorCtx) {
             }
 
             // #region 2S2H [Enhancement] Extended culling updates
-            bool shipShouldDraw = false;
-            bool shipShouldUpdate = false;
-            if (CVarGetInteger("gEnhancements.Graphics.IncreaseActorDrawDistance", 1) > 1 ||
-                CVarGetInteger("gEnhancements.Graphics.ActorCullingAccountsForWidescreen", 0)) {
-                Ship_CalcShouldDrawAndUpdate(play, actor, &actor->projectedPos, actor->projectedW, &shipShouldDraw,
-                                             &shipShouldUpdate);
+            bool shouldDraw;
+#ifdef ENABLE_MULTIPLAYER
+            if (actor->draw == DummyPlayer_Draw) {
+                if (!remoteFrustumReady) {
+                    DummyPlayer_PrepareDrawFrustum(&remoteFrustum, play, activeProjection,
+                                                  Ship_GetExtendedAspectRatioMultiplier());
+                    remoteFrustumReady = true;
+                }
+                shouldDraw = DummyPlayer_ShouldDraw(actor, play, &remoteFrustum, drawActorFlagsMask);
+            } else
+#endif
+            {
+                bool shipShouldDraw = false;
+                bool shipShouldUpdate = false;
+                if (CVarGetInteger("gEnhancements.Graphics.IncreaseActorDrawDistance", 1) > 1 ||
+                    CVarGetInteger("gEnhancements.Graphics.ActorCullingAccountsForWidescreen", 0)) {
+                    Ship_CalcShouldDrawAndUpdate(play, actor, &actor->projectedPos, actor->projectedW, &shipShouldDraw,
+                                                 &shipShouldUpdate);
+                } else {
+                    shipShouldUpdate = Actor_CullingCheck(play, actor);
+                }
 
                 if (shipShouldUpdate) {
                     actor->flags |= ACTOR_FLAG_INSIDE_CULLING_VOLUME;
                 } else {
                     actor->flags &= ~ACTOR_FLAG_INSIDE_CULLING_VOLUME;
                 }
-            } else {
-                if (Actor_CullingCheck(play, actor)) {
-                    actor->flags |= ACTOR_FLAG_INSIDE_CULLING_VOLUME;
-                } else {
-                    actor->flags &= ~ACTOR_FLAG_INSIDE_CULLING_VOLUME;
-                }
-            }
 
-            // Copied flags so we can set the "is active" flag for the draw check below without modifying the actor.
-            // This ensures that overrides for song of soaring or song of time cutscenes still hide actors.
-            s32 shipActorFlagsCopy = actor->flags;
-            if (shipShouldDraw) {
-                shipActorFlagsCopy |= ACTOR_FLAG_INSIDE_CULLING_VOLUME;
+                // Keep the draw override local so the cutscene mask still applies.
+                u32 drawFlags = actor->flags;
+                if (shipShouldDraw) {
+                    drawFlags |= ACTOR_FLAG_INSIDE_CULLING_VOLUME;
+                }
+                shouldDraw = (actor->init == NULL) && (actor->draw != NULL) && (drawFlags & drawActorFlagsMask);
             }
 
             actor->isDrawn = false;
-            if ((actor->init == NULL) && (actor->draw != NULL) && (shipActorFlagsCopy & drawActorFlagsMask)) {
+            if (shouldDraw) {
                 // #endregion
                 if ((actor->flags & ACTOR_FLAG_REACT_TO_LENS) &&
                     ((play->roomCtx.curRoom.lensMode == LENS_MODE_SHOW_ACTORS) ||

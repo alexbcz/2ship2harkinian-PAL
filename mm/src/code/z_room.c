@@ -546,6 +546,9 @@ size_t Room_SetupFirstRoom(PlayState* play, RoomContext* roomCtx) {
             respawnMode = gSaveContext.respawnFlag - 1;
         }
         frontRoom = gSaveContext.respawn[respawnMode].roomIndex;
+        if ((gSaveContext.respawnFlag == -8) && ((frontRoom < 0) || (frontRoom >= play->roomList.count))) {
+            frontRoom = play->setupEntranceList[play->curSpawn].room;
+        }
     } else {
         frontRoom = play->setupEntranceList[play->curSpawn].room;
     }

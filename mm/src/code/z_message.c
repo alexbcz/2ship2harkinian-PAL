@@ -19,6 +19,8 @@
 #include "2s2h_assets.h"
 #include <libultraship/bridge/consolevariablebridge.h>
 
+extern bool Multiplayer_ShouldBeginCycleReset(void);
+
 extern MessageTableEntry* OTRMessage_GetTable(u8 language);
 
 const char* gBombersNotebookPhotos[] = {
@@ -6224,6 +6226,9 @@ void Message_Update(PlayState* play) {
             break;
 
         case MSGMODE_NEW_CYCLE_0:
+            if (!Multiplayer_ShouldBeginCycleReset()) {
+                break;
+            }
             play->state.unk_A3 = 1;
             sp44 = gSaveContext.save.cutsceneIndex;
             sp3E = CURRENT_TIME;

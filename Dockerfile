@@ -23,6 +23,7 @@ RUN apt-get install -y \
     zlib1g-dev:i386 \
     libbz2-dev:i386 \
     libpng-dev:i386 \
+    libssl-dev:i386 \
     libgles2-mesa-dev
 
 RUN apt-get install -y \
@@ -41,11 +42,6 @@ RUN git clone https://github.com/Perlmint/glew-cmake.git && \
     cmake --build glew-cmake/builddir && \
     cmake --install glew-cmake/builddir --prefix /usr && \
     mv /usr/lib/libglew-shared.so /usr/lib/libglew.so
-
-RUN git clone https://github.com/libsdl-org/SDL_net.git -b SDL2 && \
-    cmake -B SDL_net/build -S SDL_net -DCMAKE_BUILD_TYPE=Release && \
-    cmake --build SDL_net/build --config Release --parallel && \
-    cmake --install SDL_net/build --config Release
 
 RUN git clone https://github.com/libsdl-org/SDL.git -b SDL2 && \
     cmake -B SDL/build -S SDL -DCMAKE_BUILD_TYPE=Release && \
