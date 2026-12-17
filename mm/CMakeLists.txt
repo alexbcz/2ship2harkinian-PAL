@@ -722,6 +722,9 @@ if (BUILD_MULTIPLAYER)
         set(ENV{PKG_CONFIG_LIBDIR} "${ANDROID_VCPKG_PREFIX}/lib/pkgconfig:${ANDROID_VCPKG_PREFIX}/share/pkgconfig")
         set(_saved_pkg_config_use_prefix "${PKG_CONFIG_USE_CMAKE_PREFIX_PATH}")
         set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH FALSE)
+        # libzip may have cached the host OpenSSL before this target lookup.
+        # FindPkgConfig reuses that result even when PKG_CONFIG_LIBDIR changes.
+        unset(_OPENSSL_FOUND CACHE)
     endif()
     find_package(OpenSSL 3.0 REQUIRED COMPONENTS SSL)
     if (CMAKE_SYSTEM_NAME STREQUAL "Android" AND DEFINED ANDROID_VCPKG_PREFIX)
