@@ -699,37 +699,43 @@ else()
 endif()
 
 if (BUILD_MULTIPLAYER)
-    if (CMAKE_SYSTEM_NAME STREQUAL "Android" AND DEFINED ANDROID_VCPKG_PREFIX)
-        # The NDK toolchain re-roots package searches. Use the target archives
-        # explicitly rather than allowing FindOpenSSL to discover host libraries.
-        set(OPENSSL_ROOT_DIR "${ANDROID_VCPKG_PREFIX}")
-        set(OPENSSL_USE_STATIC_LIBS TRUE)
-        set(OPENSSL_INCLUDE_DIR "${ANDROID_VCPKG_PREFIX}/include")
-        set(OPENSSL_SSL_LIBRARY "${ANDROID_VCPKG_PREFIX}/lib/libssl.a")
-        set(OPENSSL_CRYPTO_LIBRARY "${ANDROID_VCPKG_PREFIX}/lib/libcrypto.a")
+    if (CMAKE_SYSTEM_NAME STREQUAL "Android")
+        if (NOT DEFINED ANDROID_VCPKG_PREFIX)
+            message(FATAL_ERROR "Android OpenSSL requires the target vcpkg prefix")
+        endif()
+        # Use target archives directly, without FindOpenSSL host metadata.
         foreach(_openssl_path IN ITEMS
-                "${OPENSSL_INCLUDE_DIR}/openssl/ssl.h"
-                "${OPENSSL_SSL_LIBRARY}"
-                "${OPENSSL_CRYPTO_LIBRARY}")
+                "${ANDROID_VCPKG_PREFIX}/include/openssl/ssl.h"
+                "${ANDROID_VCPKG_PREFIX}/include/openssl/opensslv.h"
+                "${ANDROID_VCPKG_PREFIX}/lib/libssl.a"
+                "${ANDROID_VCPKG_PREFIX}/lib/libcrypto.a")
             if (NOT EXISTS "${_openssl_path}")
                 message(FATAL_ERROR "Missing Android OpenSSL dependency: ${_openssl_path}")
             endif()
         endforeach()
-        # Restrict pkg-config to the Android target while finding OpenSSL.
-        set(_saved_pkg_config_path "$ENV{PKG_CONFIG_PATH}")
-        set(_saved_pkg_config_libdir "$ENV{PKG_CONFIG_LIBDIR}")
-        set(ENV{PKG_CONFIG_PATH} "")
-        set(ENV{PKG_CONFIG_LIBDIR} "${ANDROID_VCPKG_PREFIX}/lib/pkgconfig:${ANDROID_VCPKG_PREFIX}/share/pkgconfig")
-        set(_saved_pkg_config_use_prefix "${PKG_CONFIG_USE_CMAKE_PREFIX_PATH}")
-        set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH FALSE)
+        file(STRINGS "${ANDROID_VCPKG_PREFIX}/include/openssl/opensslv.h"
+            _openssl_major REGEX "^#[ \t]*define[ \t]+OPENSSL_VERSION_MAJOR[ \t]+[0-9]+")
+        if (NOT _openssl_major MATCHES "OPENSSL_VERSION_MAJOR[ \t]+([0-9]+)")
+            message(FATAL_ERROR "Cannot determine Android OpenSSL version")
+        endif()
+        if (CMAKE_MATCH_1 LESS 3)
+            message(FATAL_ERROR "Android requires OpenSSL 3.0 or newer")
+        endif()
+        add_library(android_target_crypto STATIC IMPORTED)
+        set_target_properties(android_target_crypto PROPERTIES
+            IMPORTED_LOCATION "${ANDROID_VCPKG_PREFIX}/lib/libcrypto.a"
+            INTERFACE_INCLUDE_DIRECTORIES "${ANDROID_VCPKG_PREFIX}/include"
+            INTERFACE_LINK_LIBRARIES "${CMAKE_DL_LIBS};Threads::Threads")
+        add_library(android_target_ssl STATIC IMPORTED)
+        set_target_properties(android_target_ssl PROPERTIES
+            IMPORTED_LOCATION "${ANDROID_VCPKG_PREFIX}/lib/libssl.a"
+            INTERFACE_INCLUDE_DIRECTORIES "${ANDROID_VCPKG_PREFIX}/include"
+            INTERFACE_LINK_LIBRARIES android_target_crypto)
+        list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES android_target_ssl)
+    else()
+        find_package(OpenSSL 3.0 REQUIRED COMPONENTS SSL)
+        list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES OpenSSL::SSL)
     endif()
-    find_package(OpenSSL 3.0 REQUIRED COMPONENTS SSL)
-    if (CMAKE_SYSTEM_NAME STREQUAL "Android" AND DEFINED ANDROID_VCPKG_PREFIX)
-        set(ENV{PKG_CONFIG_PATH} "${_saved_pkg_config_path}")
-        set(ENV{PKG_CONFIG_LIBDIR} "${_saved_pkg_config_libdir}")
-        set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH "${_saved_pkg_config_use_prefix}")
-    endif()
-    list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES OpenSSL::SSL)
     if (WIN32)
         list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES ws2_32 crypt32)
         # The game PCH can include legacy Winsock before winsock2.h.
