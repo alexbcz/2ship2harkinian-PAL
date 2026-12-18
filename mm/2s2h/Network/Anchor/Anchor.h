@@ -4,22 +4,28 @@
 #ifdef ENABLE_MULTIPLAYER
 
 #include "2s2h/Network/Network.h"
+#include "DummyPlayerDraw.h"
 
 #include <array>
 #include <chrono>
 #include <map>
 #include <string>
-#include <vector>
 
 extern "C" {
 #include "z64.h"
 }
 
+struct AnchorRemoteActor {
+    Actor* actor = nullptr;
+    uint32_t clientId = 0;
+    uint8_t transformation = PLAYER_FORM_HUMAN;
+    bool initialized = false;
+    bool retiring = false;
+};
+
 struct AnchorClient {
     uint32_t clientId = 0;
     std::string name = "Player";
-    std::string clientVersion;
-    std::string teamId;
     bool online = false;
     bool self = false;
     bool isSaveLoaded = false;
@@ -29,8 +35,8 @@ struct AnchorClient {
 
     uint8_t transformation = PLAYER_FORM_HUMAN;
     PosRot posRot{};
-    std::array<u8, PLAYER_LIMB_BUF_SIZE> jointTable{};
-    std::array<u8, PLAYER_LIMB_BUF_SIZE> upperJointTable{};
+    CoopWire::Joints jointTable{};
+    CoopWire::Joints upperJointTable{};
     uint8_t currentMask = 0;
     uint8_t rightHandType = 0;
     uint8_t leftHandType = 0;
@@ -46,7 +52,8 @@ struct AnchorClient {
     int16_t unk_B28 = 0;
     int16_t unk_ACC = 0;
     int8_t invincibilityTimer = 0;
-    Player* player = nullptr;
+    AnchorRemoteActor* remoteActor = nullptr;
+    std::chrono::steady_clock::time_point retryActorAt{};
     std::chrono::steady_clock::time_point lastUpdate{};
 };
 
@@ -58,62 +65,70 @@ class Anchor : public Network {
     friend void DummyPlayer_Init(Actor* actor, PlayState* play);
     friend void DummyPlayer_Update(Actor* actor, PlayState* play);
     friend void DummyPlayer_Draw(Actor* actor, PlayState* play);
-    friend void DummyPlayer_Destroy(Actor* actor, PlayState* play);
+    friend bool DummyPlayer_ShouldDraw(Actor* actor, PlayState* play, const DummyPlayerDrawFrustum* frustum,
+                                       u32 drawFlagsMask);
 
   private:
-    std::atomic<bool> handshakePending{ false };
     std::map<uint32_t, AnchorClient> clients;
-    std::vector<uint32_t> actorIndexToClientId;
-    bool refreshingActors = false;
+    // Actor_Spawn caps the entire ActorContext at 255 actors. The slot number
+    // fits in the low byte of params without using the player start-mode bits.
+    std::array<AnchorRemoteActor, UINT8_MAX> remoteActors;
+    AnchorRemoteActor* spawningActor = nullptr;
     bool shouldRefreshActors = false;
-    bool wasConnected = false;
     bool clientStateDirty = true;
-    bool cycleRequestSent = false;
-    bool cycleResetAuthorized = false;
+    bool lastLoaded = false;
     bool cycleCountdownActive = false;
+    bool cycleResetAuthorized = false;
+    bool cycleTransitionPending = false;
     bool lateJoinInfoReceived = false;
-    bool timelineOwnerKnown = false;
-    std::vector<uint32_t> visibleClientIds;
-    uint64_t currentCycleResetId = 0;
-    uint64_t lastCommittedCycleResetId = 0;
-    std::string status = "Disconnected";
-    std::string lastPresenceTeam;
+    bool hasTimeSample = false;
+    uint32_t lastAdmittedId = 0;
+    uint32_t roomOwner = 0;
+    uint32_t generation = 0;
+    uint32_t stateRevision = 0;
+    uint32_t confirmedRevision = 0;
+    CoopWire::Location lastLocation{};
+    std::string lastName;
     std::chrono::steady_clock::time_point nextPlayerUpdate{};
     std::chrono::steady_clock::time_point nextClockUpdate{};
     std::chrono::steady_clock::time_point nextActorSelectionCheck{};
+    std::chrono::steady_clock::time_point nextActorRetry = std::chrono::steady_clock::time_point::max();
     std::chrono::steady_clock::time_point nextLateJoinRequest{};
-    std::chrono::steady_clock::time_point cycleCountdownStart{};
+    std::chrono::steady_clock::time_point nextResetRequest{};
+    std::chrono::steady_clock::time_point cycleCountdownEnd{};
     u16 lastObservedTime = 0;
     s32 lastObservedTimeSpeedOffset = 0;
-    bool hasTimeSample = false;
 
-    nlohmann::json PrepClientState();
-    nlohmann::json PrepRoomState();
-    void ProcessIncomingPacket(const nlohmann::json& payload);
-    void ProcessAllClientState(const nlohmann::json& payload);
-    void ProcessClientState(const nlohmann::json& payload);
-    void ProcessPlayerUpdate(const nlohmann::json& payload);
-    void ProcessTimeSync(const nlohmann::json& payload);
-    void ProcessTimeRequest(const nlohmann::json& payload);
-    void ProcessCycleResetRequest(const nlohmann::json& payload);
-    void ProcessCycleResetCountdown(const nlohmann::json& payload);
-    void ProcessCycleResetCommit(const nlohmann::json& payload);
-    void ProcessLateJoinRequest(const nlohmann::json& payload);
-    void ProcessLateJoinInfo(const nlohmann::json& payload);
+    CoopWire::Location CurrentLocation() const;
+    void ClearSession(bool preserveLocalEvents = false);
+    void ProcessIncomingPacket(const CoopWire::Message& payload);
+    void ProcessClientState(const CoopWire::Message& payload);
+    void ProcessPlayerUpdate(const CoopWire::Message& payload);
+    void ProcessTimeSync(const CoopWire::Message& payload);
+    void ProcessTimeRequest(const CoopWire::Message& payload);
+    void ProcessCycleResetCommit(uint32_t newGeneration);
+    void ProcessLateJoinRequest(const CoopWire::Message& payload);
+    void ProcessLateJoinInfo(const CoopWire::Message& payload);
     void TickMainThread();
     void TickGameplay();
-    void RefreshClientActors();
-    std::vector<uint32_t> GetVisibleClientIds() const;
-    void SendHandshake();
+    void RefreshClientActors(std::chrono::steady_clock::time_point now);
+    bool IsClientActorEligible(const AnchorClient& client, const PlayState* play,
+                               std::chrono::steady_clock::time_point now) const;
+    AnchorRemoteActor* FindRemoteActor(const Actor* actor);
+    const AnchorClient* GetRemoteActorClient(const AnchorRemoteActor& remote, const PlayState* play) const;
+    void BindRemoteActor(AnchorRemoteActor& remote, Actor* actor);
+    void RetireRemoteActor(AnchorRemoteActor& remote);
+    void OnRemoteActorDeleted(Actor* actor);
+    void OnRemotePlayDestroyed();
+    void RetryRemoteActor(AnchorClient& client);
+    void FailRemoteActorInit(AnchorRemoteActor& remote);
     void SendClientState();
     void SendPlayerUpdate();
     void SendClockSync();
     void SendLateJoinRequest();
-    void StartCycleResetCountdown();
-    void UpdateTimelineOwner();
+    void RequestCycleReset();
     bool IsSaveLoaded() const;
-    std::string GetPresenceTeam() const;
-    void QueueAnchorPacket(nlohmann::json packet);
+    void QueueAnchorPacket(CoopWire::Message packet);
 
   public:
     static Anchor* Instance;
@@ -121,20 +136,19 @@ class Anchor : public Network {
     AnchorRoomState roomStatePublic{};
 
     void RegisterHooks();
-    bool EnableRoom();
+    bool JoinRoom(CoopTransport::Endpoint endpoint, CoopWire::Credential grant);
     void DisableRoom();
-    void OnConnected() override;
-    void OnDisconnected() override;
     bool ShouldBeginCycleReset();
     bool IsTimelineOwner() const;
     uint32_t GetOnlineMemberCount() const;
     int GetCycleCountdownSeconds() const;
-    const std::string& GetStatus() const { return status; }
+    bool IsRoomOwner() const {
+        return ownClientId != 0 && ownClientId == roomOwner;
+    }
 };
 
 void DummyPlayer_Init(Actor* actor, PlayState* play);
 void DummyPlayer_Update(Actor* actor, PlayState* play);
-void DummyPlayer_Draw(Actor* actor, PlayState* play);
 void DummyPlayer_Destroy(Actor* actor, PlayState* play);
 
 #endif // ENABLE_MULTIPLAYER

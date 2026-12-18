@@ -233,23 +233,6 @@ if (NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
 endif()
 set(SDL2-INCLUDE ${SDL2_INCLUDE_DIRS})
 
-function(find_sdl2_net_target)
-    find_package(SDL2_net QUIET CONFIG)
-    if (TARGET SDL2_net::SDL2_net-static)
-        set(SDL2_NET_TARGET SDL2_net::SDL2_net-static PARENT_SCOPE)
-    elseif (TARGET SDL2_net::SDL2_net)
-        set(SDL2_NET_TARGET SDL2_net::SDL2_net PARENT_SCOPE)
-    else()
-        find_package(PkgConfig REQUIRED)
-        pkg_check_modules(SDL2_NET REQUIRED IMPORTED_TARGET SDL2_net)
-        set(SDL2_NET_TARGET PkgConfig::SDL2_NET PARENT_SCOPE)
-    endif()
-endfunction()
-
-if (BUILD_MULTIPLAYER AND NOT CMAKE_SYSTEM_NAME STREQUAL "Android")
-    find_sdl2_net_target()
-endif()
-
 target_include_directories(${PROJECT_NAME} PRIVATE assets
 	${CMAKE_CURRENT_SOURCE_DIR}/include/
 	${CMAKE_CURRENT_SOURCE_DIR}/include/PR
@@ -259,7 +242,6 @@ target_include_directories(${PROJECT_NAME} PRIVATE assets
 	${CMAKE_CURRENT_SOURCE_DIR}
 	${CMAKE_CURRENT_SOURCE_DIR}/2s2h/
 	${SDL2-INCLUDE}
-    ${SDL2-NET-INCLUDE}
 	${CMAKE_CURRENT_SOURCE_DIR}/assets/
 	${dr_libs_SOURCE_DIR}
 	.
@@ -655,10 +637,6 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
         set(Vorbis_DIR "${ANDROID_VCPKG_PREFIX}/share/Vorbis")
     endif()
 
-    if (BUILD_MULTIPLAYER)
-        find_sdl2_net_target()
-    endif()
-
     find_package(Ogg CONFIG REQUIRED)
     find_package(Vorbis CONFIG REQUIRED)
     find_package(Opus CONFIG REQUIRED)
@@ -721,7 +699,49 @@ else()
 endif()
 
 if (BUILD_MULTIPLAYER)
-    list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES ${SDL2_NET_TARGET})
+    if (CMAKE_SYSTEM_NAME STREQUAL "Android" AND DEFINED ANDROID_VCPKG_PREFIX)
+        # The NDK toolchain re-roots package searches. Use the target archives
+        # explicitly rather than allowing FindOpenSSL to discover host libraries.
+        set(OPENSSL_ROOT_DIR "${ANDROID_VCPKG_PREFIX}")
+        set(OPENSSL_USE_STATIC_LIBS TRUE)
+        set(OPENSSL_INCLUDE_DIR "${ANDROID_VCPKG_PREFIX}/include")
+        set(OPENSSL_SSL_LIBRARY "${ANDROID_VCPKG_PREFIX}/lib/libssl.a")
+        set(OPENSSL_CRYPTO_LIBRARY "${ANDROID_VCPKG_PREFIX}/lib/libcrypto.a")
+        foreach(_openssl_path IN ITEMS
+                "${OPENSSL_INCLUDE_DIR}/openssl/ssl.h"
+                "${OPENSSL_SSL_LIBRARY}"
+                "${OPENSSL_CRYPTO_LIBRARY}")
+            if (NOT EXISTS "${_openssl_path}")
+                message(FATAL_ERROR "Missing Android OpenSSL dependency: ${_openssl_path}")
+            endif()
+        endforeach()
+        # Restrict pkg-config to the Android target while finding OpenSSL.
+        set(_saved_pkg_config_path "$ENV{PKG_CONFIG_PATH}")
+        set(_saved_pkg_config_libdir "$ENV{PKG_CONFIG_LIBDIR}")
+        set(ENV{PKG_CONFIG_PATH} "")
+        set(ENV{PKG_CONFIG_LIBDIR} "${ANDROID_VCPKG_PREFIX}/lib/pkgconfig:${ANDROID_VCPKG_PREFIX}/share/pkgconfig")
+        set(_saved_pkg_config_use_prefix "${PKG_CONFIG_USE_CMAKE_PREFIX_PATH}")
+        set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH FALSE)
+        # libzip may have cached the host OpenSSL before this target lookup.
+        # FindPkgConfig reuses that result even when PKG_CONFIG_LIBDIR changes.
+        unset(_OPENSSL_FOUND CACHE)
+    endif()
+    find_package(OpenSSL 3.0 REQUIRED COMPONENTS SSL)
+    if (CMAKE_SYSTEM_NAME STREQUAL "Android" AND DEFINED ANDROID_VCPKG_PREFIX)
+        set(ENV{PKG_CONFIG_PATH} "${_saved_pkg_config_path}")
+        set(ENV{PKG_CONFIG_LIBDIR} "${_saved_pkg_config_libdir}")
+        set(PKG_CONFIG_USE_CMAKE_PREFIX_PATH "${_saved_pkg_config_use_prefix}")
+    endif()
+    list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES OpenSSL::SSL)
+    if (WIN32)
+        list(APPEND ADDITIONAL_LIBRARY_DEPENDENCIES ws2_32 crypt32)
+        # The game PCH can include legacy Winsock before winsock2.h.
+        # Keep the native socket transport independent of that PCH.
+        set_source_files_properties(
+            2s2h/Network/Stream.cpp
+            PROPERTIES SKIP_PRECOMPILE_HEADERS ON
+        )
+    endif()
 endif()
 
 if(NOT CMAKE_SYSTEM_NAME MATCHES "Darwin|NintendoSwitch|CafeOS")

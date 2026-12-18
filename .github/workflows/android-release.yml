@@ -81,7 +81,7 @@ jobs:
             git clone https://github.com/microsoft/vcpkg.git "$VCPKG_ROOT" --depth 1
           fi
           "$VCPKG_ROOT/bootstrap-vcpkg.sh"
-          "$VCPKG_ROOT/vcpkg" install --triplet arm64-android zlib libpng libogg libvorbis opus opusfile sdl2-net
+          "$VCPKG_ROOT/vcpkg" install --triplet arm64-android zlib libpng libogg libvorbis opus opusfile openssl
 
       - name: Validate package identity and production ref
         env:

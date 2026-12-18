@@ -65,7 +65,7 @@ if (CMAKE_SYSTEM_NAME MATCHES "Windows|Linux")
     endif()
 endif()
 
-# Multiplayer uses Anchor's TCP relay and SDL2_net. It is enabled by default on
+# Multiplayer uses Anchor's TCP/TLS relay. It is enabled by default on
 # desktop and Android targets, and can be disabled for restricted platforms.
 if(NOT DEFINED BUILD_MULTIPLAYER)
     if(CMAKE_SYSTEM_NAME MATCHES "Windows|Linux|Darwin|Android")
@@ -116,7 +116,10 @@ elseif ("${CMAKE_VS_PLATFORM_NAME}" STREQUAL "x64")
 endif()
 
 vcpkg_bootstrap()
-vcpkg_install_packages(zlib bzip2 libzip libpng sdl2 sdl2-net glew glfw3 nlohmann-json tinyxml2 spdlog libogg libvorbis opus opusfile)
+vcpkg_install_packages(zlib bzip2 libzip libpng sdl2 glew glfw3 nlohmann-json tinyxml2 spdlog libogg libvorbis opus opusfile)
+if (BUILD_MULTIPLAYER)
+    vcpkg_install_packages(openssl)
+endif()
 endif()
 
 ################################################################################

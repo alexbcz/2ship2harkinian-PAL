@@ -1,3 +1,4 @@
+#include "2s2h/Network/Anchor/Lobby.h"
 #include "BenMenu.h"
 #include "BenGui.hpp"
 #include "UIWidgets.hpp"
@@ -1987,22 +1988,22 @@ void BenMenu::AddEnhancements() {
     AddWidget(path, "Cutscenes", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Hide Title Cards", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.HideTitleCards")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip("Hides Title Cards when entering areas."));
+        .Options(CheckboxOptions().Tooltip("Hides Title Cards when entering areas."));
     AddWidget(path, "Skip One Point Cutscenes", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipOnePointCutscenes")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+        .Options(CheckboxOptions().Tooltip(
             "Skips freezing Link to focus on various events like chest spawning, door unlocking, switch pressed, etc"));
     AddWidget(path, "Skip Entrance Cutscenes", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipEntranceCutscenes")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip("Skip cutscenes that occur when first entering a new area."));
+        .Options(CheckboxOptions().Tooltip("Skip cutscenes that occur when first entering a new area."));
     AddWidget(path, "Skip to File Select", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipToFileSelect")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+        .Options(CheckboxOptions().Tooltip(
             "Skip the opening title sequence and go straight to the file select menu after boot.\n\n"
             "Note: Takes priority over debug warp points with [Boot] enabled."));
     AddWidget(path, "Skip Intro Sequence", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipIntroSequence")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+        .Options(CheckboxOptions().Tooltip(
             "When starting a game you will be taken straight to South Clock Town as Deku Link."));
     AddWidget(path, "Skip First Cycle", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipFirstCycle")
@@ -2011,22 +2012,21 @@ void BenMenu::AddEnhancements() {
                 info.activeDisables.push_back(DISABLE_FOR_INTRO_SKIP_OFF);
             }
         })
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+        .Options(CheckboxOptions().Tooltip(
             "When starting a game you will be taken straight to South Clock Town as Human Link "
             "with Deku Mask, Ocarina, Song of Time, and Song of Healing."));
     AddWidget(path, "Skip Story Cutscenes", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipStoryCutscenes")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip("This skips many of the cutscenes associated with the main story."));
+        .Options(CheckboxOptions().Tooltip("This skips many of the cutscenes associated with the main story."));
     AddWidget(path, "Skip Misc Interactions", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipMiscInteractions")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip("This skips many minor cutscenes and interactions."));
+        .Options(CheckboxOptions().Tooltip("This skips many minor cutscenes and interactions."));
     AddWidget(path, "Skip Enemy Cutscenes", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Cutscenes.SkipEnemyCutscenes")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip("Skips cutscenes specific to enemies and boss battles."));
+        .Options(CheckboxOptions().Tooltip("Skips cutscenes specific to enemies and boss battles."));
     AddWidget(path, "Skip Item Get Cutscene", WIDGET_CVAR_COMBOBOX)
         .CVar("gEnhancements.Cutscenes.SkipGetItemCutscenes")
         .Options(ComboboxOptions()
-                     .DefaultIndex(3)
                      .Tooltip("Note: This only works in Randomizer currently.")
                      .ComboVec(&skipGetItemCutscenesOptions));
 
@@ -2035,13 +2035,13 @@ void BenMenu::AddEnhancements() {
     AddWidget(path, "Dialogue", WIDGET_SEPARATOR_TEXT);
     AddWidget(path, "Fast Bank Selection", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Dialogue.FastBankSelection")
-        .Options(CheckboxOptions().DefaultValue(true).Tooltip(
+        .Options(CheckboxOptions().Tooltip(
             "Pressing the Z or R buttons while the Deposit/Withdrawal Rupees dialogue is open will set "
             "the Rupees to Links current Rupees or 0 respectively."));
     AddWidget(path, "Fast Text", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Dialogue.FastText")
         .Options(
-            CheckboxOptions().DefaultValue(true).Tooltip("Speeds up text rendering, and enables holding of B progress to next message."));
+            CheckboxOptions().Tooltip("Speeds up text rendering, and enables holding of B progress to next message."));
     AddWidget(path, "Auto Bombers' Code", WIDGET_CVAR_CHECKBOX)
         .CVar("gEnhancements.Dialogue.AutoBombersCode")
         .Options(CheckboxOptions().Tooltip("Automatically fill in the Bombers' code once you've got the notebook."));
@@ -2797,6 +2797,9 @@ void BenMenu::UpdateElement() {
 
 void BenMenu::Draw() {
     Ship::Menu::Draw();
+#ifdef ENABLE_MULTIPLAYER
+    CoopMenu_EndFrame();
+#endif
 }
 
 void BenMenu::DrawElement() {

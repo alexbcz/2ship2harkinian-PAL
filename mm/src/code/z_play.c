@@ -1187,6 +1187,7 @@ void Play_DrawMain(PlayState* this) {
     Vec3f temp;
     u8 sp25B = false;
     f32 zFar;
+    Mtx* activeProjection;
 
     // #region 2S2H [Port] Frame buffer effects for pause menu
     // Track render size when paused and that a copy was performed
@@ -1256,9 +1257,11 @@ void Play_DrawMain(PlayState* this) {
         View_SetPerspective(&this->view, this->view.fovy, this->view.zNear, zFar);
 
         View_Apply(&this->view, 0xF);
+        activeProjection = this->view.projectionPtr;
 
         // Setup mirror mode matrix handling when we are not drawing kaleido
         if (R_PAUSE_BG_PRERENDER_STATE <= PAUSE_BG_PRERENDER_SETUP && CVarGetInteger("gModes.MirroredWorld.State", 0)) {
+            activeProjection = this->view.shipMirrorProjectionPtr;
             gSPSetExtraGeometryMode(POLY_OPA_DISP++, G_EX_INVERT_CULLING);
             gSPSetExtraGeometryMode(POLY_XLU_DISP++, G_EX_INVERT_CULLING);
             gSPMatrix(POLY_OPA_DISP++, this->view.shipMirrorProjectionPtr,
@@ -1432,7 +1435,7 @@ void Play_DrawMain(PlayState* this) {
             }
 
             if (1) {
-                Actor_DrawAll(this, &this->actorCtx);
+                Actor_DrawAll(this, &this->actorCtx, activeProjection);
             }
 
             if (1) {

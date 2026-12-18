@@ -940,7 +940,7 @@ void Actor_InitHalfDaysBit(ActorContext* actorCtx);
 void Actor_InitContext(struct PlayState* play, ActorContext* actorCtx, struct ActorEntry* actorEntry);
 void Actor_UpdateAll(struct PlayState* play, ActorContext* actorCtx);
 s32 Actor_AddToLensActors(struct PlayState* play, Actor* actor);
-void Actor_DrawAll(struct PlayState* play, ActorContext* actorCtx);
+void Actor_DrawAll(struct PlayState* play, ActorContext* actorCtx, Mtx* activeProjection);
 void Actor_KillAllWithMissingObject(struct PlayState* play, ActorContext* actorCtx);
 void func_800BA798(struct PlayState* play, ActorContext* actorCtx);
 void Actor_CleanupContext(ActorContext* actorCtx, struct PlayState* play);

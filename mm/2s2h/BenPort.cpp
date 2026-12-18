@@ -21,7 +21,6 @@
 #include <time.h>
 #endif
 #include <ship/audio/AudioPlayer.h>
-#include <libultraship/bridge/consolevariablebridge.h>
 #include "variables.h"
 #include "z64.h"
 #include "macros.h"
@@ -43,6 +42,7 @@
 // OTRTODO
 // #include <functions.h>
 #include "2s2h/Enhancements/FrameInterpolation/FrameInterpolation.h"
+#include "2s2h/Network/Diagnostics.h"
 
 #ifdef ENABLE_CROWD_CONTROL
 #include "Enhancements/crowd-control/CrowdControl.h"
@@ -868,6 +868,9 @@ extern "C" int AudioPlayer_Buffered(void);
 extern "C" int AudioPlayer_GetDesiredBuffered(void);
 extern "C" void ResourceMgr_LoadDirectory(const char* resName);
 std::unordered_map<std::string, ExtensionEntry> ExtensionCache;
+#ifdef ENABLE_MULTIPLAYER
+static bool sHasAlternateObjectAssets = false;
+#endif
 
 static struct {
     std::thread thread;
@@ -960,7 +963,13 @@ extern "C" void OTRAudio_Exit() {
 extern "C" void OTRExtScanner() {
     auto lst = *Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->ListFiles("*").get();
 
+#ifdef ENABLE_MULTIPLAYER
+    sHasAlternateObjectAssets = false;
+#endif
     for (auto& rPath : lst) {
+#ifdef ENABLE_MULTIPLAYER
+        sHasAlternateObjectAssets |= rPath.starts_with("alt/objects/") || rPath.starts_with("alt\\objects\\");
+#endif
         std::vector<std::string> raw = StringHelper::Split(rPath, ".");
         std::string ext = raw[raw.size() - 1];
         std::string nPath = rPath.substr(0, rPath.size() - (ext.size() + 1));
@@ -1037,26 +1046,6 @@ extern "C" void InitOTR(int argc, char* argv[]) {
     std::shared_ptr<Ship::Config> conf = OTRGlobals::Instance->context->GetConfig();
     conf->RegisterVersionUpdater(std::make_shared<Ben::ConfigVersion1Updater>());
     conf->RunVersionUpdates();
-
-    // Register defaults without overwriting values explicitly saved by the user.
-    CVarRegisterString("gNetwork.Anchor.Host", "192.168.1.24");
-    CVarRegisterInteger("gNetwork.Anchor.Port", 43383);
-    CVarRegisterString("gNetwork.Anchor.RoomId", "carotte");
-    CVarRegisterInteger("gNetwork.Anchor.AutoWalk", 1);
-
-    CVarRegisterInteger("gEnhancements.Cutscenes.HideTitleCards", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipOnePointCutscenes", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipEntranceCutscenes", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipToFileSelect", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipIntroSequence", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipFirstCycle", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipStoryCutscenes", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipMiscInteractions", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipEnemyCutscenes", 1);
-    CVarRegisterInteger("gEnhancements.Cutscenes.SkipGetItemCutscenes", 3);
-    CVarRegisterInteger("gEnhancements.Dialogue.FastBankSelection", 1);
-    CVarRegisterInteger("gEnhancements.Dialogue.FastText", 1);
-
     Ship::Context::GetRawInstance()->GetConsoleVariables()->Save();
 
     GameInteractor::Instance = new GameInteractor();
@@ -1280,7 +1269,7 @@ extern "C" void ResourceMgr_ReleaseGameStateTextures() {
 #endif
 
 // Interpolated frames of a tick are evenly spaced numerators time+step, time+2*step, ... over denom.
-void RunCommands(Gfx* Commands, int time, int step, int denom, int count) {
+void RunCommands(Gfx* Commands, int time, int step, int denom, int count, [[maybe_unused]] int renderFps) {
     auto wnd = std::dynamic_pointer_cast<Fast::Fast3dWindow>(OTRGlobals::Instance->context->GetWindow());
 
     if (wnd == nullptr) {
@@ -1301,7 +1290,14 @@ void RunCommands(Gfx* Commands, int time, int step, int denom, int count) {
         std::unordered_map<Mtx*, MtxF> mtx_replacements =
             (time == denom) ? std::unordered_map<Mtx*, MtxF>() : FrameInterpolation_Interpolate((float)time / denom);
         intp->mInterpolationT = (float)time / denom;
-        wnd->DrawAndRunGraphicsCommands(Commands, mtx_replacements);
+        [[maybe_unused]] const bool rendered = wnd->DrawAndRunGraphicsCommands(Commands, mtx_replacements);
+#ifdef ENABLE_MULTIPLAYER
+        if (rendered) {
+            // The backend returns false for skipped frames. Count completed
+            // presentations, including interpolation, rather than configured FPS.
+            CoopDiagnostics::Collector::Instance().RenderFrame(1000.0 / std::max(1, renderFps));
+        }
+#endif
         intp->mInterpolationIndex++;
     }
     ImGui::PopStyleColor();
@@ -1355,7 +1351,7 @@ extern "C" void Graph_ProcessGfxCommands(Gfx* commands) {
         count = 1;
     }
 
-    RunCommands(commands, start_time, step, next_original_frame, count);
+    RunCommands(commands, start_time, step, next_original_frame, count, fps);
 
     last_fps = fps;
     last_update_rate = R_UPDATE_RATE;
@@ -1412,6 +1408,12 @@ extern "C" uint16_t OTRGetPixelDepth(float x, float y) {
 extern "C" bool ResourceMgr_IsAltAssetsEnabled() {
     return Ship::Context::GetRawInstance()->GetResourceManager()->IsAltAssetsEnabled();
 }
+
+#ifdef ENABLE_MULTIPLAYER
+extern "C" bool ResourceMgr_HasEnabledAlternateObjectAssets() {
+    return sHasAlternateObjectAssets && ResourceMgr_IsAltAssetsEnabled();
+}
+#endif
 
 extern "C" uint32_t ResourceMgr_GetNumGameVersions() {
     return Ship::Context::GetRawInstance()->GetResourceManager()->GetArchiveManager()->GetGameVersions().size();
